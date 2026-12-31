@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভয়েস ক্লাব লাইভ - অডিও, ভিডিও, গেমস ও গিফটিং</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Hind Siliguri for crisp Bengali typography & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            night: '#0b0918',
+            card: '#15122b',
+            surface: '#1e193d',
+            neonPink: '#ff2e93',
+            neonCyan: '#00f2fe',
+            neonGold: '#ffd700',
+            neonPurple: '#8a2be2'
+          },
+          animation: {
+            'pulse-ring': 'pulseRing 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite',
+            'float-up': 'floatUp 2.6s ease-out forwards',
+            'pop-in': 'popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+            'spin-slow': 'spin 6s linear infinite',
+            'bounce-gift': 'bounceGift 1s ease infinite'
+          },
+          keyframes: {
+            pulseRing: {
+              '0%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(255, 46, 147, 0.7)' },
+              '70%': { transform: 'scale(1.03)', boxShadow: '0 0 0 12px rgba(255, 46, 147, 0)' },
+              '100%': { transform: 'scale(0.95)', boxShadow: '0 0 0 0 rgba(255, 46, 147, 0)' }
+            },
+            floatUp: {
+              '0%': { transform: 'translateY(20px) scale(0.8)', opacity: '0' },
+              '15%': { opacity: '1', transform: 'translateY(0) scale(1.1)' },
+              '80%': { opacity: '1', transform: 'translateY(-140px) scale(1)' },
+              '100%': { transform: 'translateY(-200px) scale(0.9)', opacity: '0' }
+            },
+            popIn: {
+              '0%': { transform: 'scale(0.85)', opacity: '0' },
+              '100%': { transform: 'scale(1)', opacity: '1' }
+            },
+            bounceGift: {
+              '0%, 100%': { transform: 'translateY(-6%) scale(1.05)' },
+              '50%': { transform: 'translateY(6%) scale(0.95)' }
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0918;
+      color: #f8fafc;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(21, 18, 43, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(138, 43, 226, 0.45);
+      border-radius: 999px;
+    }
+    .glass-panel {
+      background: rgba(21, 18, 43, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .neon-glow-pink {
+      box-shadow: 0 0 20px rgba(255, 46, 147, 0.35);
+    }
+    .neon-glow-cyan {
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+    }
+    .stage-bg {
+      background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.35) 0%, rgba(255, 46, 147, 0.12) 45%, rgba(11, 9, 24, 0.95) 100%);
+    }
+    .sound-wave span {
+      display: inline-block;
+      width: 3px;
+      height: 10px;
+      background-color: #00f2fe;
+      border-radius: 2px;
+      animation: wave 0.9s infinite ease-in-out;
+    }
+    .sound-wave span:nth-child(2) { animation-delay: 0.2s; }
+    .sound-wave span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes wave {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start bg-night text-slate-100 selection:bg-neonPink selection:text-white">
+
+  <!-- Main Mobile/Desktop App Container -->
+  <div id="app" class="w-full max-w-lg md:max-w-2xl lg:max-w-4xl min-h-screen flex flex-col relative bg-night shadow-2xl border-x border-white/5">
+
+    <!-- Top Global Notification Toast Banner -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Full-Screen Gift Celebration Overlay -->
+    <div id="gift-animation-overlay" class="fixed inset-0 z-50 pointer-events-none hidden flex-col items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div id="gift-anim-card" class="flex flex-col items-center text-center p-6 rounded-3xl bg-gradient-to-b from-purple-900/90 to-pink-900/90 border-2 border-neonGold shadow-[0_0_50px_rgba(255,215,0,0.6)] animate-pop-in">
+        <div id="gift-anim-emoji" class="text-7xl md:text-8xl mb-3 animate-bounce-gift">🚀</div>
+        <div id="gift-anim-title" class="text-2xl font-bold text-neonGold">রকেট গিফট পাঠানো হয়েছে!</div>
+        <div id="gift-anim-sub" class="text-sm text-white/90 mt-1">তানভীর → তাসনিম (+৫০০ কয়েন)</div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: HOME LOBBY ==================== -->
+    <div id="lobby-view" class="flex-1 flex flex-col pb-24">
+      <!-- Top Navbar -->
+      <header class="sticky top-0 z-30 glass-panel px-4 py-3 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-neonPink via-purple-600 to-neonCyan flex items-center justify-center shadow-lg neon-glow-pink">
+            <i data-lucide="radio" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-lg md:text-xl font-bold bg-gradient-to-r from-white via-pink-200 to-cyan-200 bg-clip-text text-transparent leading-tight">
+              ভয়েস ক্লাব লাইভ
+            </h1>
+            <p class="text-[11px] text-cyan-300 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>১,৪৮০ জন অনলাইনে আড্ডা দিচ্ছে</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- User Coin Balance & Profile -->
+        <div class="flex items-center gap-2">
+          <button onclick="addFreeCoins()" title="ফ্রি কয়েন সংগ্রহ করুন" class="flex items-center gap-1.5 bg-surface/90 hover:bg-surface border border-neonGold/40 px-3 py-1.5 rounded-full text-xs font-semibold text-neonGold transition active:scale-95">
+            <span>🪙</span>
+            <span id="lobby-coin-balance">২,৫০০</span>
+            <span class="bg-neonGold text-night rounded-full w-4 h-4 flex items-center justify-center font-bold text-[11px]">+</span>
+          </button>
+          <div class="w-9 h-9 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 p-0.5">
+            <div class="w-full h-full rounded-full bg-card flex items-center justify-center text-sm font-bold">
+              আমি
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Hero Banner & Invite Friend Quick Action -->
+      <section class="px-4 pt-4">
+        <div class="rounded-3xl p-4 md:p-5 bg-gradient-to-r from-indigo-900/90 via-purple-900/80 to-pink-900/80 border border-white/10 relative overflow-hidden shadow-xl">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-neonPink/20 text-pink-300 border border-neonPink/40 mb-1.5">
+                🔥 লাইভ অডিও-ভিডিও ও গেমিং জোন
+              </span>
+              <h2 class="text-xl md:text-2xl font-bold text-white leading-snug">
+                নিজের গ্রুপ খুলুন, বন্ধুদের সাথে আড্ডা ও গেম খেলুন!
+              </h2>
+              <p class="text-xs md:text-sm text-slate-300 mt-1">
+                WhatsApp, Facebook বা Messenger-এ লিংক শেয়ার করে বন্ধুদের সরাসরি রুমে নিয়ে আসুন।
+              </p>
+            </div>
+            <button onclick="openCreateRoomModal()" class="shrink-0 px-5 py-3 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg neon-glow-pink flex items-center justify-center gap-2 transition transform active:scale-95">
+              <i data-lucide="plus-circle" class="w-5 h-5"></i>
+              <span>+ নতুন রুম খুলুন</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Category Filter Pills -->
+      <section class="px-4 pt-4">
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar" id="category-tabs">
+          <button onclick="filterCategory('সব')" data-cat="সব" class="cat-btn active px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-neonPink text-white shadow-md whitespace-nowrap transition">
+            ✨ সব রুম
+          </button>
+          <button onclick="filterCategory('আড্ডা')" data-cat="আড্ডা" class="cat-btn px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-card text-slate-300 hover:bg-surface border border-white/10 whitespace-nowrap transition">
+            ☕ আড্ডা
+          </button>
+          <button onclick="filterCategory('গান-বাজনা')" data-cat="গান-বাজনা" class="cat-btn px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-card text-slate-300 hover:bg-surface border border-white/10 whitespace-nowrap transition">
+            🎵 গান-বাজনা
+          </button>
+          <button onclick="filterCategory('গেমিং')" data-cat="গেমিং" class="cat-btn px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-card text-slate-300 hover:bg-surface border border-white/10 whitespace-nowrap transition">
+            🎮 গেমিং
+          </button>
+          <button onclick="filterCategory('বন্ধুত্ব')" data-cat="বন্ধুত্ব" class="cat-btn px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-card text-slate-300 hover:bg-surface border border-white/10 whitespace-nowrap transition">
+            🤝 বন্ধুত্ব
+          </button>
+        </div>
+      </section>
+
+      <!-- Active Live Rooms Grid -->
+      <section class="px-4 pt-3 flex-1">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-neonPink animate-pulse"></span>
+            চলমান লাইভ রুমসমূহ
+          </h3>
+          <span id="room-count-label" class="text-xs text-slate-400">৬টি সক্রিয় রুম</span>
+        </div>
+
+        <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Room Cards rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Floating Bottom Action Bar in Lobby -->
+      <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md glass-panel rounded-full p-1.5 flex items-center justify-between shadow-2xl border border-white/15">
+        <button onclick="filterCategory('সব')" class="flex-1 py-2.5 rounded-full flex items-center justify-center gap-1.5 text-xs font-semibold text-neonCyan bg-surface/80">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>এক্সপ্লোর</span>
+        </button>
+        <button onclick="openCreateRoomModal()" class="mx-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-neonPink to-purple-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span>লাইভ শুরু করুন</span>
+        </button>
+        <button onclick="simulateIncomingInvite()" class="flex-1 py-2.5 rounded-full flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white">
+          <i data-lucide="share-2" class="w-4 h-4 text-neonGold"></i>
+          <span>লিংক টেস্ট</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: LIVE AUDIO/VIDEO ROOM ==================== -->
+    <div id="room-view" class="hidden flex-1 flex flex-col h-screen max-h-screen overflow-hidden stage-bg">
+
+      <!-- Room Top Header -->
+      <header class="px-3.5 py-2.5 glass-panel border-b border-white/10 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="leaveRoom()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 transition" title="রুম থেকে বের হন">
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="active-room-cat" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-neonPink/25 text-pink-300 border border-neonPink/40 shrink-0">আড্ডা</span>
+              <h2 id="active-room-title" class="text-sm md:text-base font-bold text-white truncate">রাতের আড্ডা ও গান</h2>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
+              <span id="active-room-id" class="text-cyan-300 font-mono">ID: #VC-101</span>
+              <span>•</span>
+              <span class="flex items-center gap-1">
+                <i data-lucide="users" class="w-3 h-3 text-emerald-400"></i>
+                <span id="active-room-listeners">২৪৮</span> জন
+              </span>
+              <span>•</span>
+              <span class="text-neonGold font-semibold flex items-center gap-0.5">
+                🪙 <span id="room-total-gifts">১২,৪০০</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right Controls: Mode Toggle + Invite Friends -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openShareModal()" class="px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">বন্ধুদের আমন্ত্রণ</span>
+            <span class="sm:hidden">শেয়ার</span>
+          </button>
+          <button onclick="leaveRoom()" class="p-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 transition" title="রুম ত্যাগ করুন">
+            <i data-lucide="power" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mode Switcher Bar (Audio Mode vs Live Video Stage) + Quick Game Banner -->
+      <div class="px-3.5 py-2 flex items-center justify-between gap-2 bg-black/25 border-b border-white/5 shrink-0">
+        <div class="flex items-center bg-card p-1 rounded-full border border-white/10">
+          <button id="mode-audio-btn" onclick="setRoomMode('audio')" class="px-3 py-1 rounded-full text-xs font-semibold bg-neonPink text-white transition">
+            🎙️ অডিও ক্লাব
+          </button>
+          <button id="mode-video-btn" onclick="setRoomMode('video')" class="px-3 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition">
+            📹 ভিডিও স্টেজ
+          </button>
+        </div>
+
+        <button onclick="openGamesModal()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md hover:brightness-110 transition active:scale-95">
+          <span>🎮</span>
+          <span>গেমস খেলুন</span>
+        </button>
+      </div>
+
+      <!-- Speaker / Video Stage Grid (8 Seats) -->
+      <div class="px-3.5 py-3 shrink-0">
+        <div id="speaker-seats-grid" class="grid grid-cols-4 gap-2.5 md:gap-4">
+          <!-- 8 Speaker Seats generated dynamically -->
+        </div>
+      </div>
+
+      <!-- Live Room Activity / Chat Feed -->
+      <div class="flex-1 flex flex-col min-h-0 px-3.5 pb-2">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 px-1">
+          <span>💬 লাইভ গ্রুপ চ্যাট ও গিফট আপডেট</span>
+          <span class="text-cyan-400">আপনার ব্যালেন্স: 🪙 <strong id="room-coin-balance">২,৫০০</strong></span>
+        </div>
+
+        <div id="chat-messages-box" class="flex-1 overflow-y-auto space-y-2 pr-1 rounded-2xl bg-black/30 p-2.5 border border-white/5">
+          <!-- Chat & Gift system messages appear here -->
+        </div>
+
+        <!-- Quick Emoji Reaction Strip -->
+        <div class="flex items-center gap-1.5 pt-2 overflow-x-auto no-scrollbar">
+          <button onclick="sendQuickEmoji('❤️')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-sm transition active:scale-90">❤️</button>
+          <button onclick="sendQuickEmoji('🔥')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-sm transition active:scale-90">🔥</button>
+          <button onclick="sendQuickEmoji('😂')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-sm transition active:scale-90">😂</button>
+          <button onclick="sendQuickEmoji('👏')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-sm transition active:scale-90">👏</button>
+          <button onclick="sendQuickEmoji('🎉')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-sm transition active:scale-90">🎉</button>
+          <button onclick="sendQuickEmoji('😍')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/15 text-sm transition active:scale-90">😍</button>
+          <button onclick="simulateReceiveGift()" class="ml-auto px-2.5 py-1 rounded-full bg-neonGold/15 border border-neonGold/40 text-neonGold text-[11px] font-semibold whitespace-nowrap hover:bg-neonGold/25 transition">
+            ✨ গিফট রিসিভ ডেমো
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Room Control Dock -->
+      <footer class="px-3 py-2.5 glass-panel border-t border-white/10 flex items-center gap-2 shrink-0">
+        <!-- Chat Input -->
+        <form onsubmit="handleSendMessage(event)" class="flex-1 flex items-center bg-surface/90 border border-white/10 rounded-full px-3 py-1.5">
+          <input id="chat-input" type="text" placeholder="কিছু লিখুন..." autocomplete="off" class="bg-transparent text-xs md:text-sm text-white placeholder-slate-400 focus:outline-none w-full" />
+          <button type="submit" class="text-neonCyan hover:text-white p-1 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Mic Toggle Button -->
+        <button id="mic-toggle-btn" onclick="toggleMic()" class="p-2.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/30 transition" title="মাইক্রোফোন অন/অফ">
+          <i id="mic-icon" data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Camera Toggle Button -->
+        <button id="cam-toggle-btn" onclick="toggleCamera()" class="p-2.5 rounded-full bg-white/10 text-slate-300 border border-white/15 hover:bg-white/20 transition" title="ক্যামেরা অন/অফ">
+          <i id="cam-icon" data-lucide="video-off" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Games Button -->
+        <button onclick="openGamesModal()" class="p-2.5 rounded-full bg-purple-600/30 text-purple-300 border border-purple-500/40 hover:bg-purple-600/50 transition" title="মিনি গেমস">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Gift Box Button -->
+        <button onclick="openGiftModal()" class="p-2.5 rounded-full bg-gradient-to-tr from-neonPink to-amber-500 text-white shadow-lg neon-glow-pink hover:brightness-110 transition active:scale-95" title="গিফট পাঠান">
+          <i data-lucide="gift" class="w-5 h-5"></i>
+        </button>
+      </footer>
+    </div>
+
+    <!-- ==================== MODAL 1: CREATE NEW ROOM ==================== -->
+    <div id="create-room-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md rounded-3xl bg-card border border-white/15 p-5 shadow-2xl animate-pop-in">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-neonPink/20 text-neonPink flex items-center justify-center">🎙️</span>
+            নতুন গ্রুপ চ্যাটরুম খুলুন
+          </h3>
+          <button onclick="closeModal('create-room-modal')" class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form onsubmit="createNewRoom(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">রুমের নাম দিন</label>
+            <input id="new-room-name" type="text" required placeholder="যেমন: বন্ধুদের আড্ডা ঘর বা গানের আসর" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-sm text-white focus:outline-none focus:border-neonPink" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">ক্যাটাগরি নির্বাচন করুন</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="roomCat" value="আড্ডা" checked class="peer sr-only" />
+                <div class="p-2.5 rounded-xl bg-surface border border-white/10 peer-checked:border-neonPink peer-checked:bg-neonPink/20 text-xs font-semibold text-center transition">
+                  ☕ আড্ডা
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="roomCat" value="গান-বাজনা" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl bg-surface border border-white/10 peer-checked:border-neonPink peer-checked:bg-neonPink/20 text-xs font-semibold text-center transition">
+                  🎵 গান-বাজনা
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="roomCat" value="গেমিং" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl bg-surface border border-white/10 peer-checked:border-neonPink peer-checked:bg-neonPink/20 text-xs font-semibold text-center transition">
+                  🎮 গেমিং
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="roomCat" value="বন্ধুত্ব" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl bg-surface border border-white/10 peer-checked:border-neonPink peer-checked:bg-neonPink/20 text-xs font-semibold text-center transition">
+                  🤝 বন্ধুত্ব
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">রুমের ধরন</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="roomType" value="audio" checked class="peer sr-only" />
+                <div class="p-2.5 rounded-xl bg-surface border border-white/10 peer-checked:border-neonCyan peer-checked:bg-neonCyan/20 text-xs font-semibold text-center transition">
+                  🎙️ ভয়েস ক্লাব (অডিও)
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="roomType" value="video" class="peer sr-only" />
+                <div class="p-2.5 rounded-xl bg-surface border border-white/10 peer-checked:border-neonCyan peer-checked:bg-neonCyan/20 text-xs font-semibold text-center transition">
+                  📹 লাইভ ভিডিও রুম
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 hover:brightness-110 text-white font-bold text-sm shadow-lg neon-glow-pink transition">
+            🚀 রুম তৈরি করুন এবং লাইভ হন
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: VIRTUAL GIFTING DRAWER ==================== -->
+    <div id="gift-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+      <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-card border-t sm:border border-white/15 p-5 shadow-2xl animate-pop-in">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              🎁 গিফট পাঠান
+            </h3>
+            <p class="text-xs text-slate-400">আপনার প্রিয় বন্ধু বা হোস্টকে স্পেশাল গিফট দিন</p>
+          </div>
+          <button onclick="closeModal('gift-modal')" class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Recipient Selector -->
+        <div class="mb-3">
+          <label class="block text-xs text-slate-300 mb-1.5">কাকে গিফট পাঠাবেন?</label>
+          <div id="gift-recipients-list" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <!-- Populated dynamically from active speakers -->
+          </div>
+        </div>
+
+        <!-- Gifts Grid -->
+        <div id="gifts-grid" class="grid grid-cols-3 gap-2.5 my-3">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Footer: Balance & Send Button -->
+        <div class="flex items-center justify-between pt-3 border-t border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-300">ব্যালেন্স:</span>
+            <span class="px-2.5 py-1 rounded-full bg-surface text-neonGold font-bold text-xs border border-neonGold/30">
+              🪙 <span id="modal-coin-balance">২,৫০০</span>
+            </span>
+            <button onclick="addFreeCoins()" class="text-[11px] text-neonCyan underline font-semibold">+রিচার্জ</button>
+          </div>
+          <button onclick="sendSelectedGift()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-neonPink to-amber-500 text-white font-bold text-xs shadow-lg neon-glow-pink active:scale-95 transition">
+            গিফট পাঠান 🚀
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: MINI-GAMES HUB ==================== -->
+    <div id="games-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md rounded-3xl bg-card border border-white/15 p-5 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            🎮 রুম মিনি-গেমস জোন
+          </h3>
+          <button onclick="closeModal('games-modal')" class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Game Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-surface p-1 rounded-2xl mb-4">
+          <button onclick="switchGameTab('ludo')" id="tab-ludo" class="game-tab py-2 rounded-xl text-xs font-bold bg-neonPink text-white transition">
+            🎲 লুডু ডাইস
+          </button>
+          <button onclick="switchGameTab('truth')" id="tab-truth" class="game-tab py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
+            🍾 ট্রুথ অর ডেয়ার
+          </button>
+          <button onclick="switchGameTab('quiz')" id="tab-quiz" class="game-tab py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">
+            🧠 কুইজ চ্যালেঞ্জ
+          </button>
+        </div>
+
+        <!-- GAME 1: LUDO DICE BATTLE -->
+        <div id="game-panel-ludo" class="space-y-4 text-center">
+          <p class="text-xs text-slate-300">বন্ধুদের সাথে ডাইস রোল করুন! বড় সংখ্যা পেলে জিতুন ১০০ কয়েন 🪙</p>
+          <div class="flex items-center justify-around bg-surface/80 p-4 rounded-2xl border border-white/10">
+            <div>
+              <div class="text-xs text-cyan-300 font-semibold mb-1">আপনি (আমি)</div>
+              <div id="user-dice-box" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center text-3xl font-extrabold shadow-lg">
+                🎲
+              </div>
+              <div id="user-dice-val" class="text-xs font-bold text-white mt-1.5">অপেক্ষায়...</div>
+            </div>
+            <div class="text-lg font-extrabold text-neonPink">VS</div>
+            <div>
+              <div id="bot-opponent-name" class="text-xs text-pink-300 font-semibold mb-1">তাসনিম</div>
+              <div id="bot-dice-box" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-pink-500 to-purple-700 flex items-center justify-center text-3xl font-extrabold shadow-lg">
+                🎲
+              </div>
+              <div id="bot-dice-val" class="text-xs font-bold text-white mt-1.5">অপেক্ষায়...</div>
+            </div>
+          </div>
+          <div id="ludo-result-banner" class="text-sm font-bold text-neonGold min-h-[24px]"></div>
+          <button onclick="playLudoDice()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm shadow-lg active:scale-95 transition">
+            🎲 ডাইস রোল করুন
+          </button>
+        </div>
+
+        <!-- GAME 2: TRUTH OR DARE SPINNER -->
+        <div id="game-panel-truth" class="hidden space-y-4 text-center">
+          <p class="text-xs text-slate-300">বোতল ঘোরান! রুমের যেকোনো একজনের ওপর মজার প্রশ্ন বা চ্যালেঞ্জ আসবে।</p>
+          <div class="p-5 rounded-2xl bg-surface/80 border border-white/10 relative">
+            <div id="spinner-bottle" class="text-5xl transition-transform duration-1000 inline-block my-2">🍾</div>
+            <div id="truth-target-player" class="text-sm font-bold text-neonCyan mt-2">টার্গেট: বোতল ঘোরান</div>
+            <div id="truth-challenge-text" class="mt-2 p-3 rounded-xl bg-black/40 text-xs md:text-sm text-amber-200 min-h-[54px] flex items-center justify-center">
+              "স্পিন বাটনে চাপ দিন এবং মজার চ্যালেঞ্জ দেখুন!"
+            </div>
+          </div>
+          <button onclick="spinTruthOrDare()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-neonPink to-purple-600 text-white font-bold text-sm shadow-lg active:scale-95 transition">
+            🔄 বোতল ঘোরান (Spin)
+          </button>
+        </div>
+
+        <!-- GAME 3: TRIVIA QUIZ CHALLENGE -->
+        <div id="game-panel-quiz" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-300">
+            <span>সঠিক উত্তরে +১৫০ কয়েন 🪙</span>
+            <span id="quiz-score-label" class="text-neonGold font-bold">স্কোর: ০</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-surface border border-white/10">
+            <h4 id="quiz-question" class="text-sm md:text-base font-bold text-white mb-3">প্রশ্ন লোড হচ্ছে...</h4>
+            <div id="quiz-options" class="space-y-2">
+              <!-- Options rendered via JS -->
+            </div>
+          </div>
+          <button onclick="loadNextQuiz()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-cyan-300 transition">
+            পরবর্তী প্রশ্ন →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: SOCIAL SHARE & FRIEND INVITE ==================== -->
+    <div id="share-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="w-full max-w-md rounded-3xl bg-card border border-white/15 p-5 shadow-2xl animate-pop-in">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            🔗 বন্ধুদের আমন্ত্রণ জানান
+          </h3>
+          <button onclick="closeModal('share-modal')" class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-300 mb-3">
+          নিচের লিংকটি <strong>WhatsApp, Facebook বা Messenger</strong>-এ শেয়ার করুন। আপনার বন্ধুরা লিংকে ক্লিক করলেই সরাসরি এই রুমে জয়েন করতে পারবে!
+        </p>
+
+        <!-- Invite Link Box -->
+        <div class="flex items-center gap-2 bg-surface p-2.5 rounded-2xl border border-white/10 mb-4">
+          <input id="share-room-url" type="text" readonly value="https://voiceclub.live/room/VC-101" class="bg-transparent text-xs text-cyan-300 font-mono w-full focus:outline-none" />
+          <button onclick="copyInviteLink()" class="px-3 py-1.5 rounded-xl bg-neonCyan text-night font-bold text-xs shrink-0 hover:brightness-110 transition">
+            কপি
+          </button>
+        </div>
+
+        <!-- Social Platform Buttons -->
+        <div class="grid grid-cols-3 gap-2.5 mb-4">
+          <button onclick="shareToSocial('WhatsApp')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] transition active:scale-95">
+            <span class="text-2xl">💬</span>
+            <span class="text-xs font-bold">WhatsApp</span>
+          </button>
+          <button onclick="shareToSocial('Facebook')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-[#1877F2]/15 hover:bg-[#1877F2]/25 border border-[#1877F2]/40 text-[#60a5fa] transition active:scale-95">
+            <span class="text-2xl">📘</span>
+            <span class="text-xs font-bold">Facebook</span>
+          </button>
+          <button onclick="shareToSocial('Messenger')" class="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-[#00B2FF]/15 hover:bg-[#00B2FF]/25 border border-[#00B2FF]/40 text-[#38bdf8] transition active:scale-95">
+            <span class="text-2xl">⚡</span>
+            <span class="text-xs font-bold">Messenger</span>
+          </button>
+        </div>
+
+        <!-- Native Mobile Share Button -->
+        <button onclick="nativeDeviceShare()" class="w-full mb-3 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+          <span>📤</span>
+          <span>ফোনের যেকোনো অ্যাপে সরাসরি শেয়ার করুন</span>
+        </button>
+
+        <!-- Live Demo Trigger: Simulate Friend Opening Shared Link -->
+        <div class="p-3 rounded-2xl bg-gradient-to-r from-purple-900/50 to-pink-900/50 border border-neonPink/30">
+          <div class="text-[11px] text-pink-200 mb-2">
+            💡 <strong>লাইভ ডেমো টেস্ট:</strong> আপনার শেয়ার করা লিংকে ক্লিক করে বন্ধু রুমে ঢুকলে কেমন দেখাবে তা দেখতে নিচে চাপুন:
+          </div>
+          <button onclick="simulateFriendJoinViaLink()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-xs shadow-md hover:brightness-110 transition active:scale-95">
+            📲 বন্ধু লিংক ওপেন করে রুমে জয়েন করল (ডেমো দেখুন)
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // --- Initial App State ---
+    const state = {
+      coins: 2500,
+      currentCategory: 'সব',
+      activeRoom: null,
+      roomMode: 'audio', // 'audio' | 'video'
+      micOn: true,
+      camOn: false,
+      userSeatIndex: 1,
+      selectedGiftId: 'rose',
+      selectedRecipient: 'তাসনিম',
+      quizIndex: 0,
+      quizScore: 0,
+      rooms: [
+        {
+          id: 'VC-101',
+          title: 'রাতের আড্ডা ও মজার গল্প ☕',
+          category: 'আড্ডা',
+          host: 'তাসনিম',
+          listeners: 248,
+          mode: 'audio',
+          giftsTotal: 12400,
+          speakers: [
+            { name: 'তাসনিম', role: 'হোস্ট', avatar: '👩🏻‍🎤', speaking: true, videoOn: true, color: 'from-pink-500 to-rose-600' },
+            { name: 'আমি', role: 'স্পিকার', avatar: '🧑🏻‍💻', speaking: false, videoOn: false, color: 'from-cyan-500 to-blue-600' },
+            { name: 'রাফি', role: 'স্পিকার', avatar: '🧔🏻', speaking: true, videoOn: true, color: 'from-purple-500 to-indigo-600' },
+            { name: 'নুসরাত', role: 'স্পিকার', avatar: '🧕🏻', speaking: false, videoOn: false, color: 'from-amber-500 to-orange-600' },
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          id: 'VC-205',
+          title: 'লাইভ গিটার ও বাংলা গান 🎸',
+          category: 'গান-বাজনা',
+          host: 'আরিফ',
+          listeners: 412,
+          mode: 'video',
+          giftsTotal: 28900,
+          speakers: [
+            { name: 'আরিফ', role: 'হোস্ট', avatar: '🎸', speaking: true, videoOn: true, color: 'from-emerald-500 to-teal-600' },
+            { name: 'সাদিয়া', role: 'স্পিকার', avatar: '🎤', speaking: true, videoOn: true, color: 'from-pink-500 to-purple-600' },
+            { name: 'তানভীর', role: 'স্পিকার', avatar: '🎧', speaking: false, videoOn: false, color: 'from-blue-500 to-indigo-600' },
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          id: 'VC-309',
+          title: 'লুডু ও কুইজ টুর্নামেন্ট লাইভ 🏆',
+          category: 'গেমিং',
+          host: 'সাকিব',
+          listeners: 189,
+          mode: 'audio',
+          giftsTotal: 9500,
+          speakers: [
+            { name: 'সাকিব', role: 'হোস্ট', avatar: '🎮', speaking: true, videoOn: false, color: 'from-orange-500 to-red-600' },
+            { name: 'মিম', role: 'স্পিকার', avatar: '🕹️', speaking: false, videoOn: true, color: 'from-fuchsia-500 to-pink-600' },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          id: 'VC-412',
+          title: 'নতুন বন্ধুদের পরিচিতি ক্লাব 🤝',
+          category: 'বন্ধুত্ব',
+          host: 'ফারহানা',
+          listeners: 134,
+          mode: 'video',
+          giftsTotal: 6750,
+          speakers: [
+            { name: 'ফারহানা', role: 'হোস্ট', avatar: '🌸', speaking: true, videoOn: true, color: 'from-violet-500 to-purple-600' },
+            { name: 'জয়', role: 'স্পিকার', avatar: '😎', speaking: false, videoOn: true, color: 'from-cyan-500 to-teal-600' },
+            { name: 'রিয়া', role: 'স্পিকার', avatar: '🦋', speaking: true, videoOn: false, color: 'from-rose-500 to-pink-600' },
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      gifts: [
+        { id: 'rose', name: 'গোলাপ', emoji: '🌹', price: 50 },
+        { id: 'coffee', name: 'কফি কাপ', emoji: '☕', price: 100 },
+        { id: 'diamond', name: 'হীরা', emoji: '💎', price: 300 },
+        { id: 'rocket', name: 'রকেট', emoji: '🚀', price: 500 },
+        { id: 'crown', name: 'রাজমুকুট', emoji: '👑', price: 1000 },
+        { id: 'car', name: 'স্পোর্টস কার', emoji: '🏎️', price: 2000 }
+      ],
+      quizzes: [
+        {
+          q: 'বাংলাদেশের জাতীয় ফুল কোনটি?',
+          options: ['গোলাপ', 'শাপলা', 'জবা', 'বেলি'],
+          answer: 1
+        },
+        {
+          q: 'বিশ্বের সবচেয়ে বড় ম্যানগ্রোভ বন কোনটি?',
+          options: ['আমাজন', 'সুন্দরবন', 'কঙ্গো', 'ব্ল্যাক ফরেস্ট'],
+          answer: 1
+        },
+        {
+          q: 'পৃথিবীর একমাত্র উপগ্রহ কোনটি?',
+          options: ['মঙ্গল', 'শুক্র', 'চাঁদ', 'শনি'],
+          answer: 2
+        }
+      ],
+      truthChallenges: [
+        'সত্যি বলুন: আপনার ফোনের শেষ সার্চ কী ছিল? 🔍',
+        'ডেয়ার: রুমের সবার জন্য ২ লাইন একটি বাংলা গান গেয়ে শোনান! 🎤',
+        'সত্যি বলুন: এই রুমে কার ভয়েস আপনার সবচেয়ে ভালো লেগেছে? 😊',
+        'ডেয়ার: রুমের হোস্টকে একটি গোলাপ গিফট পাঠান! 🌹',
+        'সত্যি বলুন: আপনার জীবনের সবচেয়ে মজার একটি ঘটনা বলুন! 😂'
+      ]
+    };
+
+    const friendNamesPool = ['রাকিব (WhatsApp বন্ধু)', 'সুমাইয়া (Messenger বন্ধু)', 'নাফিস (Facebook বন্ধু)', 'তাহমিদ', 'জান্নাত'];
+
+    // --- Initialize App ---
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateCoinUI();
+      renderRoomsLobby();
+      renderGiftGrid();
+      loadNextQuiz();
+
+      // URL-এ কোনো রুম আইডি (?room=VC-101) থাকলে সরাসরি সেই রুমে প্রবেশ করবে
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedRoomId = urlParams.get('room');
+      if (sharedRoomId) {
+        const targetRoom = state.rooms.find(r => r.id.toLowerCase() === sharedRoomId.toLowerCase());
+        if (targetRoom) {
+          enterRoom(targetRoom.id);
+          showToast(`🔗 ইনভাইট লিংক থেকে "${targetRoom.title}" রুমে যুক্ত হয়েছেন!`, 'gold');
+        }
+      }
+
+      // Simulate subtle live speaking activity in rooms
+      setInterval(() => {
+        if (state.activeRoom) {
+          state.activeRoom.speakers.forEach((sp, idx) => {
+            if (sp && sp.name !== 'আমি') {
+              sp.speaking = Math.random() > 0.45;
+            }
+          });
+          renderSpeakerSeats();
+        }
+      }, 2200);
+    });
+
+    // --- Coin Management ---
+    function updateCoinUI() {
+      const formatted = state.coins.toLocaleString('bn-BD');
+      document.getElementById('lobby-coin-balance').textContent = formatted;
+      document.getElementById('room-coin-balance').textContent = formatted;
+      document.getElementById('modal-coin-balance').textContent = formatted;
+    }
+
+    function addFreeCoins() {
+      state.coins += 500;
+      updateCoinUI();
+      showToast('🎉 অভিনন্দন! আপনি ৫০০ ফ্রি কয়েন বোনাস পেয়েছেন!', 'gold');
+    }
+
+    // --- Lobby Filtering & Rendering ---
+    function filterCategory(cat) {
+      state.currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn active px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-neonPink text-white shadow-md whitespace-nowrap transition';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-card text-slate-300 hover:bg-surface border border-white/10 whitespace-nowrap transition';
+        }
+      });
+      renderRoomsLobby();
+    }
+
+    function renderRoomsLobby() {
+      const grid = document.getElementById('rooms-grid');
+      const filtered = state.currentCategory === 'সব'
+        ? state.rooms
+        : state.rooms.filter(r => r.category === state.currentCategory);
+
+      document.getElementById('room-count-label').textContent = `${filtered.length}টি সক্রিয় রুম`;
+
+      grid.innerHTML = filtered.map(room => {
+        const activeSpeakers = room.speakers.filter(Boolean);
+        return `
+          <div onclick="enterRoom('${room.id}')" class="cursor-pointer group rounded-3xl bg-card hover:bg-surface/90 border border-white/10 hover:border-neonPink/50 p-4 transition-all duration-200 shadow-lg flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                  ${room.category}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${room.mode === 'video' ? 'bg-cyan-500/20 text-cyan-300' : 'bg-pink-500/20 text-pink-300'}">
+                  ${room.mode === 'video' ? '📹 ভিডিও লাইভ' : '🎙️ অডিও ক্লাব'}
+                </span>
+              </div>
+              <h4 class="text-base font-bold text-white group-hover:text-neonPink transition line-clamp-1">
+                ${room.title}
+              </h4>
+              <p class="text-xs text-slate-400 mt-0.5">হোস্ট: <span class="text-slate-200 font-medium">${room.host}</span> • ID: #${room.id}</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+              <!-- Mini Avatars Stack -->
+              <div class="flex items-center -space-x-2">
+                ${activeSpeakers.slice(0, 4).map(sp => `
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br ${sp.color} border-2 border-card flex items-center justify-center text-sm shadow">
+                    ${sp.avatar}
+                  </div>
+                `).join('')}
+                <div class="w-8 h-8 rounded-full bg-surface border-2 border-card flex items-center justify-center text-[10px] font-bold text-slate-300">
+                  +${room.listeners}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="sound-wave flex items-end gap-0.5 h-4">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-neonPink/20 group-hover:bg-neonPink text-pink-300 group-hover:text-white text-xs font-bold transition">
+                  জয়েন করুন
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Create New Room ---
+    function openCreateRoomModal() {
+      const modal = document.getElementById('create-room-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function createNewRoom(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-room-name').value.trim();
+      const cat = document.querySelector('input[name="roomCat"]:checked').value;
+      const mode = document.querySelector('input[name="roomType"]:checked').value;
+      if (!nameInput) return;
+
+      const newId = 'VC-' + Math.floor(500 + Math.random() * 499);
+      const newRoom = {
+        id: newId,
+        title: nameInput,
+        category: cat,
+        host: 'আমি',
+        listeners: 1,
+        mode: mode,
+        giftsTotal: 0,
+        speakers: [
+          { name: 'আমি', role: 'হোস্ট', avatar: '👑', speaking: true, videoOn: mode === 'video', color: 'from-neonPink to-purple-600' },
+          null, null, null, null, null, null, null
+        ]
+      };
+
+      state.rooms.unshift(newRoom);
+      state.userSeatIndex = 0;
+      closeModal('create-room-modal');
+      document.getElementById('new-room-name').value = '';
+      renderRoomsLobby();
+      enterRoom(newId);
+      showToast(`🎉 আপনার নতুন রুম "${nameInput}" চালু হয়েছে! বন্ধুদের শেয়ার করুন।`, 'cyan');
+    }
+
+    // --- Enter & Leave Live Room ---
+    function enterRoom(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+
+      state.activeRoom = room;
+      state.roomMode = room.mode;
+      state.micOn = true;
+      state.camOn = room.mode === 'video';
+
+      // Ensure user is seated or place them on an open seat if not already seated
+      let existingSeat = room.speakers.findIndex(s => s && s.name === 'আমি');
+      if (existingSeat === -1) {
+        const emptyIdx = room.speakers.findIndex(s => s === null);
+        if (emptyIdx !== -1) {
+          room.speakers[emptyIdx] = {
+            name: 'আমি',
+            role: 'স্পিকার',
+            avatar: '🧑🏻‍💻',
+            speaking: false,
+            videoOn: state.camOn,
+            color: 'from-cyan-500 to-blue-600'
+          };
+          state.userSeatIndex = emptyIdx;
+        }
+      } else {
+        state.userSeatIndex = existingSeat;
+      }
+
+      // Switch Views
+      document.getElementById('lobby-view').classList.add('hidden');
+      const roomView = document.getElementById('room-view');
+      roomView.classList.remove('hidden');
+      roomView.classList.add('flex');
+
+      // Populate Room Header
+      document.getElementById('active-room-title').textContent = room.title;
+      document.getElementById('active-room-cat').textContent = room.category;
+      document.getElementById('active-room-id').textContent = `ID: #${room.id}`;
+      document.getElementById('active-room-listeners').textContent = room.listeners;
+      document.getElementById('room-total-gifts').textContent = room.giftsTotal.toLocaleString('bn-BD');
+
+      // বর্তমান ওয়েবসাইটের আসল URL অথবা ডেমো URL তৈরি করা
+      const baseUrl = window.location.href.startsWith('http')
+        ? window.location.href.split('?')[0]
+        : 'https://voiceclub-live.netlify.app';
+      document.getElementById('share-room-url').value = `${baseUrl}?room=${room.id}`;
+
+      setRoomMode(room.mode);
+      updateMicCamButtons();
+      renderSpeakerSeats();
+
+      // Initial Chat Welcome Messages
+      const chatBox = document.getElementById('chat-messages-box');
+      chatBox.innerHTML = '';
+      appendSystemMessage(`স্বাগতম! আপনি "${room.title}" রুমে যুক্ত হয়েছেন।`);
+      appendChatMessage(room.host, 'সবাইকে স্বাগতম! আড্ডা শুরু হোক, চাইলে গেমসও খেলতে পারেন 🎉', true);
+      lucide.createIcons();
+    }
+
+    function leaveRoom() {
+      state.activeRoom = null;
+      document.getElementById('room-view').classList.add('hidden');
+      document.getElementById('room-view').classList.remove('flex');
+      document.getElementById('lobby-view').classList.remove('hidden');
+      renderRoomsLobby();
+    }
+
+    function setRoomMode(mode) {
+      state.roomMode = mode;
+      const audioBtn = document.getElementById('mode-audio-btn');
+      const videoBtn = document.getElementById('mode-video-btn');
+      if (mode === 'audio') {
+        audioBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-neonPink text-white transition';
+        videoBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        videoBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-neonCyan text-night transition';
+        audioBtn.className = 'px-3 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition';
+      }
+      renderSpeakerSeats();
+    }
+
+    // --- Render 8 Speaker / Video Seats ---
+    function renderSpeakerSeats() {
+      if (!state.activeRoom) return;
+      const grid = document.getElementById('speaker-seats-grid');
+      const isVideoMode = state.roomMode === 'video';
+
+      grid.innerHTML = state.activeRoom.speakers.map((seat, index) => {
+        if (!seat) {
+          return `
+            <button onclick="takeEmptySeat(${index})" class="flex flex-col items-center justify-center p-2 rounded-2xl bg-white/5 hover:bg-white/10 border border-dashed border-white/20 transition group ${isVideoMode ? 'h-24 md:h-28' : 'h-22'}">
+              <div class="w-10 h-10 rounded-full bg-white/5 group-hover:bg-neonPink/20 flex items-center justify-center text-slate-400 group-hover:text-neonPink transition">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] text-slate-400 group-hover:text-white mt-1.5 font-medium">আসনে বসুন</span>
+            </button>
+          `;
+        }
+
+        const isMe = seat.name === 'আমি';
+        const showLiveVideo = isVideoMode && (isMe ? state.camOn : seat.videoOn);
+        const speakingRing = seat.speaking ? 'ring-2 ring-neonPink animate-pulse-ring' : 'ring-1 ring-white/15';
+
+        if (showLiveVideo) {
+          return `
+            <div onclick="selectGiftRecipient('${seat.name}')" class="cursor-pointer relative rounded-2xl overflow-hidden bg-gradient-to-br ${seat.color} ${speakingRing} h-24 md:h-28 flex flex-col items-center justify-center shadow-lg">
+              <!-- Simulated Live Video Feed Visual -->
+              <div class="absolute inset-0 bg-black/20"></div>
+              <span class="relative z-10 text-3xl md:text-4xl drop-shadow-md transform hover:scale-110 transition">${seat.avatar}</span>
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-rose-600 text-[9px] font-bold text-white flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> LIVE
+              </span>
+              <div class="absolute bottom-1 inset-x-1 px-1.5 py-0.5 rounded-lg bg-black/60 backdrop-blur-xs flex items-center justify-between text-[10px]">
+                <span class="font-semibold text-white truncate">${seat.name}</span>
+                <span>${seat.speaking ? '🎙️' : '🔇'}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div onclick="selectGiftRecipient('${seat.name}')" class="cursor-pointer flex flex-col items-center justify-center p-1.5 rounded-2xl bg-card/70 border border-white/5 hover:border-neonPink/40 transition">
+            <div class="relative">
+              <div class="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br ${seat.color} ${speakingRing} flex items-center justify-center text-2xl shadow-md">
+                ${seat.avatar}
+              </div>
+              ${seat.role === 'হোস্ট' ? `<span class="absolute -top-1 -right-1 text-xs" title="রুম হোস্ট">👑</span>` : ''}
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-night border border-white/15 flex items-center justify-center text-[10px]">
+                ${(isMe ? state.micOn : seat.speaking) ? '🎙️' : '🔇'}
+              </span>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-200 mt-1.5 truncate max-w-full">${seat.name}</span>
+            <span class="text-[9px] text-cyan-300">${seat.role}</span>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function takeEmptySeat(index) {
+      if (!state.activeRoom) return;
+      // Remove user from previous seat if seated
+      state.activeRoom.speakers = state.activeRoom.speakers.map(s => (s && s.name === 'আমি') ? null : s);
+      state.activeRoom.speakers[index] = {
+        name: 'আমি',
+        role: 'স্পিকার',
+        avatar: '🧑🏻‍💻',
+        speaking: state.micOn,
+        videoOn: state.camOn,
+        color: 'from-cyan-500 to-blue-600'
+      };
+      state.userSeatIndex = index;
+      renderSpeakerSeats();
+      appendSystemMessage(`আপনি ${index + 1} নম্বর স্পিকার আসনে বসেছেন।`);
+    }
+
+    // --- Mic & Camera Controls ---
+    function toggleMic() {
+      state.micOn = !state.micOn;
+      if (state.activeRoom && state.activeRoom.speakers[state.userSeatIndex]) {
+        state.activeRoom.speakers[state.userSeatIndex].speaking = state.micOn;
+      }
+      updateMicCamButtons();
+      renderSpeakerSeats();
+      showToast(state.micOn ? '🎙️ মাইক্রোফোন চালু করা হয়েছে' : '🔇 মাইক্রোফোন মিউট করা হয়েছে', 'cyan');
+    }
+
+    function toggleCamera() {
+      state.camOn = !state.camOn;
+      if (state.camOn && state.roomMode === 'audio') {
+        setRoomMode('video');
+      }
+      if (state.activeRoom && state.activeRoom.speakers[state.userSeatIndex]) {
+        state.activeRoom.speakers[state.userSeatIndex].videoOn = state.camOn;
+      }
+      updateMicCamButtons();
+      renderSpeakerSeats();
+      showToast(state.camOn ? '📹 আপনার লাইভ ভিডিও চালু হয়েছে' : '📷 ভিডিও বন্ধ করা হয়েছে', 'cyan');
+    }
+
+    function updateMicCamButtons() {
+      const micBtn = document.getElementById('mic-toggle-btn');
+      const camBtn = document.getElementById('cam-toggle-btn');
+
+      micBtn.innerHTML = state.micOn
+        ? '<i data-lucide="mic" class="w-5 h-5"></i>'
+        : '<i data-lucide="mic-off" class="w-5 h-5"></i>';
+      micBtn.className = state.micOn
+        ? 'p-2.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 transition'
+        : 'p-2.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 transition';
+
+      camBtn.innerHTML = state.camOn
+        ? '<i data-lucide="video" class="w-5 h-5"></i>'
+        : '<i data-lucide="video-off" class="w-5 h-5"></i>';
+      camBtn.className = state.camOn
+        ? 'p-2.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+        : 'p-2.5 rounded-full bg-white/10 text-slate-300 border border-white/15 transition';
+
+      lucide.createIcons();
+    }
+
+    // --- Live Chat & Reactions ---
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMessage('আমি', text, false);
+      input.value = '';
+
+      // Friendly auto-reply simulation
+      if (state.activeRoom) {
+        const others = state.activeRoom.speakers.filter(s => s && s.name !== 'আমি');
+        if (others.length > 0 && Math.random() > 0.35) {
+          const responder = others[Math.floor(Math.random() * others.length)];
+          const replies = ['একদম ঠিক বলেছো! 👍', 'হা হা দারুণ! 😄', 'চলো সবাই মিলে একটা গেম খেলি 🎮', 'স্বাগতম বন্ধু! ❤️'];
+          setTimeout(() => {
+            appendChatMessage(responder.name, replies[Math.floor(Math.random() * replies.length)], responder.role === 'হোস্ট');
+          }, 1200);
+        }
+      }
+    }
+
+    function appendChatMessage(sender, text, isHost) {
+      const box = document.getElementById('chat-messages-box');
+      const div = document.createElement('div');
+      div.className = 'flex items-start gap-2 text-xs md:text-sm animate-pop-in';
+      div.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${sender === 'আমি' ? 'bg-cyan-500/20 text-cyan-300' : isHost ? 'bg-neonPink/25 text-pink-300' : 'bg-white/10 text-slate-200'}">
+          ${isHost ? '👑 ' : ''}${sender}
+        </span>
+        <span class="text-slate-100 break-words leading-relaxed">${text}</span>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendSystemMessage(text, isGift = false) {
+      const box = document.getElementById('chat-messages-box');
+      const div = document.createElement('div');
+      div.className = `px-3 py-1.5 rounded-xl text-xs font-medium animate-pop-in ${isGift ? 'bg-gradient-to-r from-amber-500/20 to-pink-500/20 border border-neonGold/40 text-neonGold' : 'bg-white/5 text-cyan-200'}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendQuickEmoji(emoji) {
+      const container = document.getElementById('room-view');
+      const floater = document.createElement('div');
+      floater.textContent = emoji;
+      floater.className = 'fixed bottom-20 text-3xl pointer-events-none z-40 animate-float-up';
+      floater.style.left = (25 + Math.random() * 50) + '%';
+      container.appendChild(floater);
+      setTimeout(() => floater.remove(), 2600);
+    }
+
+    // --- Virtual Gifting Sending & Receiving ---
+    function openGiftModal() {
+      if (!state.activeRoom) return;
+      const speakers = state.activeRoom.speakers.filter(s => s && s.name !== 'আমি');
+      const recList = document.getElementById('gift-recipients-list');
+
+      if (speakers.length > 0 && !speakers.some(s => s.name === state.selectedRecipient)) {
+        state.selectedRecipient = speakers[0].name;
+      }
+
+      recList.innerHTML = speakers.map(sp => `
+        <button type="button" onclick="selectGiftRecipient('${sp.name}')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shrink-0 border transition ${state.selectedRecipient === sp.name ? 'bg-neonPink text-white border-neonPink' : 'bg-surface text-slate-300 border-white/10'}">
+          <span>${sp.avatar}</span>
+          <span>${sp.name}</span>
+        </button>
+      `).join('');
+
+      const modal = document.getElementById('gift-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function selectGiftRecipient(name) {
+      if (name === 'আমি') return;
+      state.selectedRecipient = name;
+      openGiftModal();
+    }
+
+    function renderGiftGrid() {
+      const grid = document.getElementById('gifts-grid');
+      grid.innerHTML = state.gifts.map(g => `
+        <button type="button" onclick="selectGiftItem('${g.id}')" id="gift-card-${g.id}" class="p-3 rounded-2xl border text-center transition flex flex-col items-center ${state.selectedGiftId === g.id ? 'bg-neonPink/20 border-neonPink shadow-md' : 'bg-surface border-white/10 hover:border-white/25'}">
+          <span class="text-3xl mb-1">${g.emoji}</span>
+          <span class="text-xs font-bold text-white">${g.name}</span>
+          <span class="text-[11px] text-neonGold font-semibold mt-0.5">🪙 ${g.price}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectGiftItem(id) {
+      state.selectedGiftId = id;
+      renderGiftGrid();
+    }
+
+    function sendSelectedGift() {
+      const gift = state.gifts.find(g => g.id === state.selectedGiftId);
+      if (!gift) return;
+
+      if (state.coins < gift.price) {
+        showToast('⚠️ পর্যাপ্ত কয়েন নেই! ফ্রি কয়েন রিচার্জ করুন।', 'pink');
+        return;
+      }
+
+      state.coins -= gift.price;
+      updateCoinUI();
+
+      if (state.activeRoom) {
+        state.activeRoom.giftsTotal += gift.price;
+        document.getElementById('room-total-gifts').textContent = state.activeRoom.giftsTotal.toLocaleString('bn-BD');
+      }
+
+      closeModal('gift-modal');
+      triggerGiftCelebration(gift.emoji, `${gift.name} গিফট পাঠানো হয়েছে!`, `আমি → ${state.selectedRecipient} (🪙 ${gift.price})`);
+      appendSystemMessage(`🎁 আমি → ${state.selectedRecipient}-কে একটি "${gift.name} ${gift.emoji}" গিফট পাঠিয়েছেন!`, true);
+    }
+
+    function simulateReceiveGift() {
+      const gift = state.gifts[Math.floor(Math.random() * state.gifts.length)];
+      const sender = state.activeRoom?.host || 'তাসনিম';
+      state.coins += gift.price;
+      updateCoinUI();
+
+      if (state.activeRoom) {
+        state.activeRoom.giftsTotal += gift.price;
+        document.getElementById('room-total-gifts').textContent = state.activeRoom.giftsTotal.toLocaleString('bn-BD');
+      }
+
+      triggerGiftCelebration(gift.emoji, `আপনি "${gift.name}" গিফট রিসিভ করেছেন!`, `${sender} → আমি (+🪙 ${gift.price} কয়েন যোগ হয়েছে)`);
+      appendSystemMessage(`💖 ${sender} আপনাকে একটি "${gift.name} ${gift.emoji}" গিফট পাঠিয়েছেন! (+🪙 ${gift.price})`, true);
+    }
+
+    function triggerGiftCelebration(emoji, title, subtitle) {
+      const overlay = document.getElementById('gift-animation-overlay');
+      document.getElementById('gift-anim-emoji').textContent = emoji;
+      document.getElementById('gift-anim-title').textContent = title;
+      document.getElementById('gift-anim-sub').textContent = subtitle;
+
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 2400);
+    }
+
+    // --- Mini-Games Hub ---
+    function openGamesModal() {
+      const modal = document.getElementById('games-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchGameTab(tab) {
+      ['ludo', 'truth', 'quiz'].forEach(t => {
+        document.getElementById(`game-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === tab
+          ? 'game-tab py-2 rounded-xl text-xs font-bold bg-neonPink text-white transition'
+          : 'game-tab py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
+      });
+    }
+
+    function playLudoDice() {
+      const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      const userRoll = Math.floor(Math.random() * 6) + 1;
+      const botRoll = Math.floor(Math.random() * 6) + 1;
+      const opponent = state.activeRoom?.host || 'তাসনিম';
+
+      document.getElementById('bot-opponent-name').textContent = opponent;
+      document.getElementById('user-dice-box').textContent = diceFaces[userRoll - 1];
+      document.getElementById('bot-dice-box').textContent = diceFaces[botRoll - 1];
+      document.getElementById('user-dice-val').textContent = `পয়েন্ট: ${userRoll}`;
+      document.getElementById('bot-dice-val').textContent = `পয়েন্ট: ${botRoll}`;
+
+      const banner = document.getElementById('ludo-result-banner');
+      if (userRoll > botRoll) {
+        state.coins += 100;
+        updateCoinUI();
+        banner.textContent = `🏆 আপনি জিতেছেন! (+১০০ কয়েন)`;
+        appendSystemMessage(`🎲 লুডু ডাইস গেমে আমি (${userRoll}) বনাম ${opponent} (${botRoll}) — আমি বিজয়ী!`);
+      } else if (userRoll < botRoll) {
+        banner.textContent = `😅 ${opponent} জিতেছে! আবার চেষ্টা করুন।`;
+      } else {
+        banner.textContent = `🤝 ড্র হয়েছে! দুজনেই ${userRoll} পেয়েছেন।`;
+      }
+    }
+
+    let currentRotation = 0;
+    function spinTruthOrDare() {
+      const bottle = document.getElementById('spinner-bottle');
+      currentRotation += 720 + Math.floor(Math.random() * 360);
+      bottle.style.transform = `rotate(${currentRotation}deg)`;
+
+      const speakers = state.activeRoom ? state.activeRoom.speakers.filter(Boolean) : [{ name: 'আমি' }];
+      const chosen = speakers[Math.floor(Math.random() * speakers.length)].name;
+      const challenge = state.truthChallenges[Math.floor(Math.random() * state.truthChallenges.length)];
+
+      setTimeout(() => {
+        document.getElementById('truth-target-player').textContent = `🎯 টার্গেট: ${chosen}`;
+        document.getElementById('truth-challenge-text').textContent = challenge;
+        appendSystemMessage(`🍾 ট্রুথ অর ডেয়ার: বোতল ঘুরে "${chosen}"-এর দিকে থেমেছে!`);
+      }, 950);
+    }
+
+    function loadNextQuiz() {
+      const qObj = state.quizzes[state.quizIndex % state.quizzes.length];
+      state.quizIndex++;
+      document.getElementById('quiz-question').textContent = qObj.q;
+      const optBox = document.getElementById('quiz-options');
+
+      optBox.innerHTML = qObj.options.map((opt, idx) => `
+        <button onclick="answerQuiz(${idx}, ${qObj.answer}, this)" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-card hover:bg-white/10 border border-white/10 text-xs md:text-sm font-medium transition">
+          ${idx + 1}. ${opt}
+        </button>
+      `).join('');
+    }
+
+    function answerQuiz(selected, correct, btnEl) {
+      const allBtns = document.querySelectorAll('#quiz-options button');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selected === correct) {
+        btnEl.classList.add('bg-emerald-500/30', 'border-emerald-400', 'text-emerald-200');
+        state.quizScore += 150;
+        state.coins += 150;
+        updateCoinUI();
+        document.getElementById('quiz-score-label').textContent = `স্কোর: ${state.quizScore}`;
+        showToast('🧠 সঠিক উত্তর! +১৫০ কয়েন জিতেছেন!', 'gold');
+        appendSystemMessage(`🧠 কুইজ চ্যালেঞ্জে আমি সঠিক উত্তর দিয়ে ১৫০ কয়েন জিতেছেন!`);
+      } else {
+        btnEl.classList.add('bg-rose-500/30', 'border-rose-400', 'text-rose-200');
+        allBtns[correct].classList.add('bg-emerald-500/30', 'border-emerald-400');
+        showToast('❌ ভুল উত্তর! পরের প্রশ্নটি চেষ্টা করুন।', 'pink');
+      }
+    }
+
+    // --- Social Share & Friend Join via Link ---
+    function openShareModal() {
+      const modal = document.getElementById('share-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function copyInviteLink() {
+      const input = document.getElementById('share-room-url');
+      input.select();
+      document.execCommand('copy');
+      showToast('📋 ইনভাইট লিংক কপি হয়েছে! এখন বন্ধুদের পাঠান।', 'cyan');
+    }
+
+    function shareToSocial(platform) {
+      const roomTitle = state.activeRoom ? state.activeRoom.title : 'ভয়েস ক্লাব লাইভ';
+      const url = document.getElementById('share-room-url').value;
+      const inviteText = `🎙️ চলে আসো "${roomTitle}" লাইভ অডিও-ভিডিও ও গেমিং রুমে! নিচের লিংকে ক্লিক করে জয়েন করো:\n${url}`;
+      const encodedText = encodeURIComponent(inviteText);
+      const encodedUrl = encodeURIComponent(url);
+
+      let shareLink = '';
+      if (platform === 'WhatsApp') {
+        shareLink = `https://api.whatsapp.com/send?text=${encodedText}`;
+      } else if (platform === 'Facebook') {
+        shareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
+      } else if (platform === 'Messenger') {
+        shareLink = `https://www.facebook.com/dialog/send?link=${encodedUrl}&app_id=291494419107518&redirect_uri=${encodedUrl}`;
+      }
+
+      // নতুন ট্যাবে আসল অ্যাপ/শেয়ার পেজ ওপেন করা
+      window.open(shareLink, '_blank', 'noopener,noreferrer');
+      showToast(`📲 ${platform} ওপেন হচ্ছে... বন্ধুদের সিলেক্ট করে পাঠিয়ে দিন!`, 'cyan');
+    }
+
+    async function nativeDeviceShare() {
+      const roomTitle = state.activeRoom ? state.activeRoom.title : 'ভয়েস ক্লাব লাইভ';
+      const url = document.getElementById('share-room-url').value;
+      const text = `🎙️ চলে আসো "${roomTitle}" লাইভ আড্ডা ও গেমিং রুমে!`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: roomTitle, text: text, url: url });
+          showToast('✅ সফলভাবে শেয়ার করা হয়েছে!', 'gold');
+        } catch (err) {
+          copyInviteLink();
+        }
+      } else {
+        copyInviteLink();
+      }
+    }
+
+    function simulateFriendJoinViaLink() {
+      closeModal('share-modal');
+      if (!state.activeRoom) {
+        enterRoom(state.rooms[0].id);
+      }
+
+      const friendName = friendNamesPool[Math.floor(Math.random() * friendNamesPool.length)];
+      state.activeRoom.listeners += 1;
+      document.getElementById('active-room-listeners').textContent = state.activeRoom.listeners;
+
+      // Seat the friend in an open speaker seat if available
+      const emptySeatIdx = state.activeRoom.speakers.findIndex(s => s === null);
+      if (emptySeatIdx !== -1) {
+        state.activeRoom.speakers[emptySeatIdx] = {
+          name: friendName.split(' ')[0],
+          role: 'বন্ধু',
+          avatar: '🥳',
+          speaking: true,
+          videoOn: state.roomMode === 'video',
+          color: 'from-emerald-400 to-cyan-600'
+        };
+        renderSpeakerSeats();
+      }
+
+      showToast(`📲 ${friendName} আপনার শেয়ার করা লিংকে ক্লিক করে রুমে জয়েন করেছেন!`, 'gold');
+      appendSystemMessage(`🔗 ${friendName} শেয়ার করা ইনভাইট লিংক ওপেন করে রুমে যুক্ত হয়েছেন!`);
+      setTimeout(() => {
+        appendChatMessage(friendName.split(' ')[0], 'হ্যালো বন্ধুরা! তোমার শেয়ার করা লিংক থেকে চলে আসলাম 😍', false);
+      }, 900);
+    }
+
+    function simulateIncomingInvite() {
+      const targetRoom = state.rooms[0];
+      enterRoom(targetRoom.id);
+      showToast('🔗 আপনি শেয়ার করা ইনভাইট লিংক ওপেন করে সরাসরি লাইভ রুমে প্রবেশ করেছেন!', 'cyan');
+    }
+
+    // --- Modal & Toast Utilities ---
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, theme = 'cyan') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderClass = theme === 'gold'
+        ? 'border-neonGold/60 bg-amber-950/90 text-amber-100'
+        : theme === 'pink'
+          ? 'border-neonPink/60 bg-pink-950/90 text-pink-100'
+          : 'border-neonCyan/60 bg-slate-900/95 text-cyan-100';
+
+      toast.className = `px-4 py-2.5 rounded-2xl border ${borderClass} backdrop-blur-md shadow-xl text-xs md:text-sm font-semibold text-center animate-pop-in`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>

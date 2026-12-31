@@ -1,0 +1,704 @@
+<!-- ... existing code ... -->
+                    <div class="flex items-center gap-1">
+                        <button id="langPickerBtn" onclick="openLangModal()" class="px-2 py-1 rounded-full bg-white/10 hover:bg-amber-400/20 border border-amber-400/40 text-[10px] font-bold text-amber-200 flex items-center gap-1" data-i18n-title="lang_btn">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="langBadgeText">BD • বাংলা</span>
+                        </button>
+                        <button onclick="downloadAppHtmlFile()" class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center" data-i18n-title="save_html">
+                            <i class="fa-solid fa-download text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-2 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 text-[10px] text-amber-200 flex items-center justify-between gap-2">
+                    <span data-i18n="virtual_notice">শুধুমাত্র ভার্চুয়াল প্লে-কয়েন — কোনো আসল টাকা, বাজি বা উত্তোলন নেই।</span>
+                    <button onclick="openCloudSetupModal()" class="underline font-bold text-amber-300 shrink-0" data-i18n="cloud_sync">ক্লাউড সিঙ্ক</button>
+                </div>
+            </header>
+
+        <!-- ==================== ORIGINAL VOICE CLUB SEATING STAGE ==================== -->
+        <section id="voiceSeatsSection" class="px-3 pt-2 pb-1">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h2 class="text-xs font-extrabold text-amber-200 tracking-wide">TEAMO ভয়েস ক্লাব • ১০ সিট</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="voiceMicToggleBtn" onclick="toggleLiveMicrophone()" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-200 flex items-center gap-1">
+                        <i id="voiceMicIcon" class="fa-solid fa-microphone-slash"></i>
+                        <span id="voiceMicLabel">মাইক বন্ধ</span>
+                    </button>
+                    <button id="voiceSpeakerToggleBtn" onclick="toggleRoomSpeaker()" class="px-2 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold text-slate-200 flex items-center gap-1">
+                        <i id="voiceSpeakerIcon" class="fa-solid fa-volume-high"></i>
+                        <span id="voiceSpeakerLabel">স্পিকার চালু</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="voiceSeatsGrid" class="grid grid-cols-5 gap-2"></div>
+
+            <div class="mt-2 px-2.5 py-1.5 rounded-2xl bg-black/35 border border-white/10 flex items-center justify-between gap-2 text-[10px]">
+                <div id="voiceSeatStatusText" class="text-slate-200 truncate">যেকোনো খালি সিটে ট্যাপ করে বসুন।</div>
+                <button id="leaveSeatBtn" onclick="leaveCurrentVoiceSeat()" class="hidden px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 font-bold shrink-0">
+                    সিট ছাড়ুন
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SEAT ACTION SHEET MODAL ==================== -->
+        <div id="seatActionModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end justify-center p-3">
+            <div class="w-full max-w-[410px] bg-[#0e1633] border border-amber-400/50 rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 id="seatModalTitle" class="text-sm font-extrabold text-amber-300">সিট #1</h3>
+                        <p id="seatModalSubtitle" class="text-[11px] text-slate-300">অবস্থা যাচাই করুন</p>
+                    </div>
+                    <button onclick="closeSeatActionModal()" class="w-7 h-7 rounded-full bg-white/10 text-slate-200 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div id="seatActionButtons" class="grid grid-cols-2 gap-2 text-xs font-bold"></div>
+            </div>
+        </div>
+
+        <!-- TOAST MESSAGE -->
+        <div id="toastBox" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-royal-800 border border-amber-400/70 text-xs font-semibold text-white shadow-2xl whitespace-nowrap"></div>
+
+    </div>
+
+    <script>
+// ... existing code ...
+        // ==================== WORLDWIDE COUNTRY & LANGUAGE ENGINE ====================
+        const WORLD_LOCALES = [
+            { country: 'Bangladesh', nativeCountry: 'বাংলাদেশ', code: 'BD', lang: 'bn', name: 'বাংলা', rtl: false },
+            { country: 'India', nativeCountry: 'भारत', code: 'IN', lang: 'hi', name: 'हिन्दी', rtl: false },
+            { country: 'Pakistan', nativeCountry: 'پاکستان', code: 'PK', lang: 'ur', name: 'اردو', rtl: true },
+            { country: 'United States', nativeCountry: 'United States', code: 'US', lang: 'en', name: 'English', rtl: false },
+            { country: 'United Kingdom', nativeCountry: 'United Kingdom', code: 'GB', lang: 'en', name: 'English (UK)', rtl: false },
+            { country: 'Spain', nativeCountry: 'España', code: 'ES', lang: 'es', name: 'Español', rtl: false },
+            { country: 'Saudi Arabia', nativeCountry: 'السعودية', code: 'SA', lang: 'ar', name: 'العربية', rtl: true },
+            { country: 'United Arab Emirates', nativeCountry: 'الإمارات', code: 'AE', lang: 'ar', name: 'العربية', rtl: true },
+            { country: 'China', nativeCountry: '中国', code: 'CN', lang: 'zh', name: '中文', rtl: false },
+            { country: 'Japan', nativeCountry: '日本', code: 'JP', lang: 'ja', name: '日本語', rtl: false },
+            { country: 'South Korea', nativeCountry: '대한민국', code: 'KR', lang: 'ko', name: '한국어', rtl: false },
+            { country: 'France', nativeCountry: 'France', code: 'FR', lang: 'fr', name: 'Français', rtl: false },
+            { country: 'Germany', nativeCountry: 'Deutschland', code: 'DE', lang: 'de', name: 'Deutsch', rtl: false },
+            { country: 'Brazil', nativeCountry: 'Brasil', code: 'BR', lang: 'pt', name: 'Português', rtl: false },
+            { country: 'Portugal', nativeCountry: 'Portugal', code: 'PT', lang: 'pt', name: 'Português', rtl: false },
+            { country: 'Russia', nativeCountry: 'Россия', code: 'RU', lang: 'ru', name: 'Русский', rtl: false },
+            { country: 'Turkey', nativeCountry: 'Türkiye', code: 'TR', lang: 'tr', name: 'Türkçe', rtl: false },
+            { country: 'Indonesia', nativeCountry: 'Indonesia', code: 'ID', lang: 'id', name: 'Bahasa Indonesia', rtl: false },
+            { country: 'Malaysia', nativeCountry: 'Malaysia', code: 'MY', lang: 'ms', name: 'Bahasa Melayu', rtl: false },
+            { country: 'Thailand', nativeCountry: 'ประเทศไทย', code: 'TH', lang: 'th', name: 'ไทย', rtl: false },
+            { country: 'Vietnam', nativeCountry: 'Việt Nam', code: 'VN', lang: 'vi', name: 'Tiếng Việt', rtl: false },
+            { country: 'Italy', nativeCountry: 'Italia', code: 'IT', lang: 'it', name: 'Italiano', rtl: false },
+            { country: 'Netherlands', nativeCountry: 'Nederland', code: 'NL', lang: 'nl', name: 'Nederlands', rtl: false },
+            { country: 'Sweden', nativeCountry: 'Sverige', code: 'SE', lang: 'sv', name: 'Svenska', rtl: false },
+            { country: 'Poland', nativeCountry: 'Polska', code: 'PL', lang: 'pl', name: 'Polski', rtl: false },
+            { country: 'Iran', nativeCountry: 'ایران', code: 'IR', lang: 'fa', name: 'فارسی', rtl: true },
+            { country: 'Nepal', nativeCountry: 'नेपाल', code: 'NP', lang: 'ne', name: 'नेपाली', rtl: false },
+            { country: 'Sri Lanka', nativeCountry: 'ශ්‍රී ලංකা', code: 'LK', lang: 'si', name: 'සිංහල', rtl: false },
+            { country: 'Philippines', nativeCountry: 'Pilipinas', code: 'PH', lang: 'tl', name: 'Tagalog', rtl: false },
+            { country: 'Egypt', nativeCountry: 'مصر', code: 'EG', lang: 'ar', name: 'العربية', rtl: true },
+            { country: 'Canada', nativeCountry: 'Canada', code: 'CA', lang: 'en', name: 'English / Français', rtl: false },
+            { country: 'Australia', nativeCountry: 'Australia', code: 'AU', lang: 'en', name: 'English', rtl: false }
+        ];
+
+        const I18N_PACKS = {
+            bn: {
+                lang_btn: 'ভাষা ও দেশ পরিবর্তন করুন',
+                save_html: 'ফোনে HTML সেভ করুন',
+                virtual_notice: 'শুধুমাত্র ভার্চুয়াল প্লে-কয়েন — কোনো আসল টাকা, বাজি বা উত্তোলন নেই।',
+                cloud_sync: 'ক্লাউড সিঙ্ক',
+                lang_modal_title: 'দেশ ও ভাষা অনুবাদক (সব দেশ)',
+                auto_detect: 'অটো'
+            },
+            en: {
+                lang_btn: 'Change language & country',
+                save_html: 'Save HTML to phone',
+                virtual_notice: 'Virtual play-coins only — no real money, gambling, or cashouts.',
+                cloud_sync: 'Cloud Sync',
+                lang_modal_title: 'Country & Language Translator (All Countries)',
+                auto_detect: 'Auto'
+            },
+            es: {
+                lang_btn: 'Cambiar idioma y país',
+                save_html: 'Guardar HTML en el teléfono',
+                virtual_notice: 'Solo monedas virtuales de juego — sin dinero real, apuestas ni retiros.',
+                cloud_sync: 'Sincronizar',
+                lang_modal_title: 'Traductor de País e Idioma (Todos los Países)',
+                auto_detect: 'Auto'
+            },
+            ar: {
+                lang_btn: 'تغيير اللغة والبلد',
+                save_html: 'حفظ HTML على الهاتف',
+                virtual_notice: 'عملات لعب افتراضية فقط — بدون أموال حقيقية أو مراهنات أو سحب.',
+                cloud_sync: 'مزامنة',
+                lang_modal_title: 'مترجم البلدان واللغات (جميع الدول)',
+                auto_detect: 'تلقائي'
+            }
+        };
+
+        state.locale = state.locale || { country: 'Bangladesh', code: 'BD', lang: 'bn', name: 'বাংলা', rtl: false };
+
+        function getIntlLanguageName(langCode, displayLocale) {
+            try {
+                if (typeof Intl !== 'undefined' && Intl.DisplayNames) {
+                    const dn = new Intl.DisplayNames([displayLocale || 'en'], { type: 'language' });
+                    return dn.of(langCode) || langCode.toUpperCase();
+                }
+            } catch (e) { /* fallback */ }
+            return langCode.toUpperCase();
+        }
+
+        function applyLocaleTranslation(localeObj, silent = false) {
+            state.locale = localeObj;
+            document.documentElement.lang = localeObj.lang || 'bn';
+            document.documentElement.dir = localeObj.rtl ? 'rtl' : 'ltr';
+
+            const pack = I18N_PACKS[localeObj.lang] || I18N_PACKS.bn;
+            const fallbackPack = I18N_PACKS.en;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = pack[key] || fallbackPack[key] || I18N_PACKS.bn[key] || el.textContent;
+            });
+
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                const key = el.getAttribute('data-i18n-title');
+                el.title = pack[key] || fallbackPack[key] || I18N_PACKS.bn[key] || el.title;
+            });
+
+            const badge = document.getElementById('langBadgeText');
+            if (badge) badge.textContent = `${localeObj.code} • ${localeObj.name}`;
+
+            try { localStorage.setItem('teamo_locale', JSON.stringify(localeObj)); } catch (e) {}
+            if (!silent) showToast(`${localeObj.country} (${localeObj.name}) ভাষা চালু হয়েছে`);
+        }
+
+        function autoDetectCountryLanguage() {
+            const navLang = (navigator.language || 'bn-BD').toLowerCase();
+            const parts = navLang.split('-');
+            const langPart = parts[0];
+            const regionPart = (parts[1] || '').toUpperCase();
+
+            let match = WORLD_LOCALES.find(item => item.code === regionPart)
+                || WORLD_LOCALES.find(item => item.lang === langPart);
+
+            if (!match && regionPart) {
+                const localizedLang = getIntlLanguageName(langPart, navLang);
+                match = {
+                    country: regionPart,
+                    nativeCountry: regionPart,
+                    code: regionPart,
+                    lang: langPart,
+                    name: localizedLang,
+                    rtl: ['ar', 'fa', 'ur', 'he'].includes(langPart)
+                };
+            }
+            applyLocaleTranslation(match || WORLD_LOCALES[0]);
+            renderCountryLanguageList();
+        }
+
+        function openLangModal() {
+            const info = document.getElementById('detectedLocaleInfo');
+            if (info) info.textContent = `ব্রাউজার: ${navigator.language || 'bn-BD'} • বর্তমান: ${state.locale.country} (${state.locale.lang})`;
+            document.getElementById('langModal').classList.remove('hidden');
+            renderCountryLanguageList();
+        }
+
+        function closeLangModal() {
+            document.getElementById('langModal').classList.add('hidden');
+        }
+
+        function renderCountryLanguageList() {
+            const q = (document.getElementById('langSearchInput')?.value || '').trim().toLowerCase();
+            const container = document.getElementById('countryLangList');
+            if (!container) return;
+
+            const filtered = WORLD_LOCALES.filter(item =>
+                item.country.toLowerCase().includes(q) ||
+                item.nativeCountry.toLowerCase().includes(q) ||
+                item.name.toLowerCase().includes(q) ||
+                item.code.toLowerCase().includes(q) ||
+                item.lang.toLowerCase().includes(q)
+            );
+
+            container.innerHTML = filtered.map(item => {
+                const active = state.locale.code === item.code && state.locale.lang === item.lang;
+                const intlLabel = getIntlLanguageName(item.lang, state.locale.lang || 'bn');
+                return `
+                    <button onclick='applyLocaleTranslation(${JSON.stringify(item)}); closeLangModal();' class="w-full px-3 py-2 rounded-2xl border text-left flex items-center justify-between ${active ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-white/5 border-white/10 text-slate-100 hover:bg-white/10'}">
+                        <div>
+                            <div class="text-xs font-bold">${item.country} <span class="text-[10px] text-slate-400">(${item.code})</span></div>
+                            <div class="text-[10px] text-amber-300">${item.name} • ${intlLabel}</div>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/40 font-mono uppercase">${item.lang}${item.rtl ? ' RTL' : ''}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        (function initSavedLocale() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('teamo_locale') || 'null');
+                if (saved && saved.lang) {
+                    applyLocaleTranslation(saved, true);
+                    return;
+                }
+            } catch (e) {}
+            applyLocaleTranslation(WORLD_LOCALES[0], true);
+        })();
+
+        // ==================== FIREBASE CLOUD SYNC HELPERS ====================
+        const CLOUD_CFG_KEY = 'teamo_firebase_cfg_v1';
+        let cloudPollTimer = null;
+
+        function getCloudConfig() {
+            try {
+                return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null') || { url: '', room: 'teamo-bd-room-1' };
+            } catch (e) {
+                return { url: '', room: 'teamo-bd-room-1' };
+            }
+        }
+
+        function setCloudStatus(msg, isOk = false) {
+            const el = document.getElementById('cloudStatusText');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `text-[10px] ${isOk ? 'text-emerald-300' : 'text-amber-200'}`;
+        }
+
+        function openCloudSetupModal() {
+            const cfg = getCloudConfig();
+            const urlInput = document.getElementById('firebaseUrlInput');
+            const roomInput = document.getElementById('firebaseRoomInput');
+            if (urlInput) urlInput.value = cfg.url || '';
+            if (roomInput) roomInput.value = cfg.room || 'teamo-bd-room-1';
+            document.getElementById('cloudSetupModal')?.classList.remove('hidden');
+        }
+
+        function closeCloudSetupModal() {
+            document.getElementById('cloudSetupModal')?.classList.add('hidden');
+        }
+
+        function normalizeFirebaseBaseUrl(rawUrl) {
+            return String(rawUrl || '').trim().replace(/\/+$/, '');
+        }
+
+        async function saveCloudConfigAndSync() {
+            const urlInput = document.getElementById('firebaseUrlInput');
+            const roomInput = document.getElementById('firebaseRoomInput');
+            const baseUrl = normalizeFirebaseBaseUrl(urlInput?.value);
+            const room = (roomInput?.value || 'teamo-bd-room-1').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'teamo-bd-room-1';
+
+            if (!baseUrl || !baseUrl.startsWith('https://')) {
+                setCloudStatus('সঠিক HTTPS Firebase Database URL দিন।', false);
+                showToast('সঠিক Firebase URL দিন');
+                return;
+            }
+
+            const cfg = { url: baseUrl, room };
+            try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+
+            setCloudStatus('ক্লাউডে সিঙ্ক হচ্ছে...', true);
+            await pushRoomSnapshotToCloud(cfg);
+            startCloudPolling();
+            showToast('Firebase ক্লাউড সিঙ্ক চালু হয়েছে');
+        }
+
+        async function pushRoomSnapshotToCloud(cfg = getCloudConfig()) {
+            const baseUrl = normalizeFirebaseBaseUrl(cfg.url);
+            if (!baseUrl) return;
+            const endpoint = `${baseUrl}/teamo_rooms/${encodeURIComponent(cfg.room)}.json`;
+            const payload = {
+                updatedAt: Date.now(),
+                locale: state.locale || null,
+                coins: typeof state.coins === 'number' ? state.coins : undefined
+            };
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                setCloudStatus(`সংযুক্ত: ${cfg.room} (সর্বশেষ সিঙ্ক সম্পন্ন)`, true);
+            } catch (err) {
+                setCloudStatus(`সিঙ্ক ব্যর্থ: Rules বা URL যাচাই করুন (${err.message})`, false);
+            }
+        }
+
+        async function testCloudConnection() {
+            const baseUrl = normalizeFirebaseBaseUrl(document.getElementById('firebaseUrlInput')?.value);
+            const room = (document.getElementById('firebaseRoomInput')?.value || 'teamo-bd-room-1').trim();
+            if (!baseUrl || !baseUrl.startsWith('https://')) {
+                setCloudStatus('টেস্টের আগে সঠিক HTTPS Firebase URL দিন।', false);
+                return;
+            }
+            setCloudStatus('কানেকশন যাচাই হচ্ছে...', true);
+            try {
+                const res = await fetch(`${baseUrl}/teamo_rooms/${encodeURIComponent(room)}.json`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                setCloudStatus('টেস্ট সফল: Firebase Database অ্যাক্সেসযোগ্য।', true);
+                showToast('Firebase কানেকশন সফল');
+            } catch (err) {
+                setCloudStatus(`টেস্ট ব্যর্থ: ${err.message}`, false);
+                showToast('Firebase কানেকশন ব্যর্থ');
+            }
+        }
+
+        function startCloudPolling() {
+            if (cloudPollTimer) clearInterval(cloudPollTimer);
+            const cfg = getCloudConfig();
+            if (!cfg.url) return;
+            cloudPollTimer = setInterval(() => {
+                pushRoomSnapshotToCloud(cfg);
+            }, 25000);
+        }
+
+        (function initCloudSync() {
+            const cfg = getCloudConfig();
+            if (cfg.url) {
+                setCloudStatus(`সংরক্ষিত: ${cfg.room}`, true);
+                startCloudPolling();
+            }
+        })();
+
+        // ==================== ORIGINAL VOICE CLUB SEATING & MIC ENGINE ====================
+        const VOICE_SEAT_STORAGE_KEY = 'teamo_voice_seats_v1';
+        let voiceStream = null;
+        let voiceAudioCtx = null;
+        let voiceAnalyser = null;
+        let voiceMeterFrame = null;
+        let roomSpeakerMuted = false;
+        let activeSeatModalIndex = null;
+
+        function createDefaultVoiceSeats() {
+            return Array.from({ length: 10 }, (_, idx) => ({
+                seatNo: idx + 1,
+                occupied: false,
+                locked: false,
+                muted: true,
+                userName: '',
+                role: 'User',
+                hearts: 0,
+                speaking: false,
+                isSelf: false
+            }));
+        }
+
+        state.voiceSeats = state.voiceSeats || (() => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(VOICE_SEAT_STORAGE_KEY) || 'null');
+                if (Array.isArray(saved) && saved.length === 10) return saved;
+            } catch (e) {}
+            return createDefaultVoiceSeats();
+        })();
+
+        function saveVoiceSeats() {
+            try { localStorage.setItem(VOICE_SEAT_STORAGE_KEY, JSON.stringify(state.voiceSeats)); } catch (e) {}
+            const cfg = getCloudConfig();
+            if (cfg.url) pushRoomSnapshotToCloud(cfg);
+        }
+
+        function getCurrentUserProfile() {
+            return {
+                name: (state.profile && state.profile.name) || 'আপনি',
+                role: (state.auth && state.auth.role) || 'Host'
+            };
+        }
+
+        function renderVoiceSeatsGrid() {
+            const grid = document.getElementById('voiceSeatsGrid');
+            const statusEl = document.getElementById('voiceSeatStatusText');
+            const leaveBtn = document.getElementById('leaveSeatBtn');
+            if (!grid) return;
+
+            let mySeat = null;
+
+            grid.innerHTML = state.voiceSeats.map((seat, idx) => {
+                if (seat.isSelf) mySeat = seat;
+                const ringClass = seat.speaking && !seat.muted && !roomSpeakerMuted
+                    ? 'border-emerald-400 ring-2 ring-emerald-400/70 scale-[1.03]'
+                    : seat.occupied
+                        ? 'border-amber-400/80 bg-amber-500/10'
+                        : seat.locked
+                            ? 'border-rose-500/60 bg-rose-950/30'
+                            : 'border-amber-300/35 bg-white/5 hover:border-amber-300/70';
+
+                const centerIcon = seat.locked && !seat.occupied
+                    ? '<i class="fa-solid fa-lock text-rose-300 text-sm"></i>'
+                    : seat.occupied
+                        ? `<span class="text-xs font-extrabold text-amber-200">${(seat.userName || 'U').slice(0, 2).toUpperCase()}</span>`
+                        : '<i class="fa-solid fa-couch text-amber-200/80 text-sm"></i>';
+
+                const micBadge = seat.occupied
+                    ? `<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[8px] border border-black/50 ${seat.muted ? 'bg-slate-700 text-rose-300' : 'bg-emerald-500 text-black'}">
+                        <i class="fa-solid ${seat.muted ? 'fa-microphone-slash' : 'fa-microphone'}"></i>
+                       </span>`
+                    : '';
+
+                return `
+                    <button onclick="openSeatActionModal(${idx})" class="relative flex flex-col items-center p-1.5 rounded-2xl border transition ${ringClass}">
+                        <div class="relative w-11 h-11 rounded-full bg-gradient-to-b from-amber-300/20 to-black/50 border border-amber-300/40 flex items-center justify-center">
+                            ${centerIcon}
+                            ${micBadge}
+                        </div>
+                        <span class="mt-1 text-[9px] font-bold text-slate-100 truncate w-full text-center">
+                            ${seat.occupied ? seat.userName : (seat.locked ? 'লক' : `সিট ${seat.seatNo}`)}
+                        </span>
+                        <span class="text-[8px] text-pink-300">♥ ${seat.hearts || 0}</span>
+                    </button>
+                `;
+            }).join('');
+
+            if (statusEl) {
+                statusEl.textContent = mySeat
+                    ? `আপনি সিট #${mySeat.seatNo}-এ আছেন (${mySeat.muted ? 'মাইক মিউট' : 'লাইভ কথা বলছেন'})`
+                    : 'যেকোনো খালি সিটে ট্যাপ করে বসুন।';
+            }
+            if (leaveBtn) {
+                leaveBtn.classList.toggle('hidden', !mySeat);
+            }
+        }
+
+        function openSeatActionModal(idx) {
+            const seat = state.voiceSeats[idx];
+            if (!seat) return;
+            activeSeatModalIndex = idx;
+
+            const title = document.getElementById('seatModalTitle');
+            const sub = document.getElementById('seatModalSubtitle');
+            const box = document.getElementById('seatActionButtons');
+            if (!title || !sub || !box) return;
+
+            title.textContent = `সিট #${seat.seatNo}`;
+            sub.textContent = seat.occupied
+                ? `বসে আছেন: ${seat.userName} (${seat.role}) • ♥ ${seat.hearts || 0}`
+                : seat.locked
+                    ? 'এই সিটটি লক করা আছে'
+                    : 'এই সিটটি খালি আছে';
+
+            const actions = [];
+            if (!seat.occupied && !seat.locked) {
+                actions.push(`<button onclick="takeVoiceSeat(${idx})" class="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white">এই সিটে বসুন</button>`);
+            }
+            if (seat.occupied && seat.isSelf) {
+                actions.push(`<button onclick="toggleSeatMute(${idx})" class="py-2.5 rounded-xl bg-amber-500 text-black">${seat.muted ? 'মাইক চালু করুন' : 'মাইক মিউট করুন'}</button>`);
+                actions.push(`<button onclick="leaveCurrentVoiceSeat(); closeSeatActionModal();" class="py-2.5 rounded-xl bg-rose-600 text-white">সিট ছাড়ুন</button>`);
+            }
+            if (seat.occupied) {
+                actions.push(`<button onclick="sendSeatHeart(${idx})" class="py-2.5 rounded-xl bg-pink-600 text-white">♥ লাভ দিন</button>`);
+                if (!seat.isSelf) {
+                    actions.push(`<button onclick="kickFromSeat(${idx})" class="py-2.5 rounded-xl bg-white/15 text-rose-200">সিট থেকে নামান</button>`);
+                }
+            }
+            if (!seat.occupied) {
+                actions.push(`<button onclick="toggleSeatLock(${idx})" class="col-span-2 py-2.5 rounded-xl bg-white/15 text-amber-200">${seat.locked ? 'সিট আন্লক করুন' : 'সিট লক করুন'}</button>`);
+            }
+
+            box.innerHTML = actions.join('');
+            document.getElementById('seatActionModal')?.classList.remove('hidden');
+        }
+
+        function closeSeatActionModal() {
+            activeSeatModalIndex = null;
+            document.getElementById('seatActionModal')?.classList.add('hidden');
+        }
+
+        function takeVoiceSeat(idx) {
+            const seat = state.voiceSeats[idx];
+            if (!seat || seat.locked) {
+                showToast('সিটটি লক করা আছে');
+                return;
+            }
+            state.voiceSeats.forEach(s => {
+                if (s.isSelf) {
+                    s.occupied = false;
+                    s.isSelf = false;
+                    s.userName = '';
+                    s.muted = true;
+                    s.speaking = false;
+                }
+            });
+            const me = getCurrentUserProfile();
+            seat.occupied = true;
+            seat.isSelf = true;
+            seat.userName = me.name;
+            seat.role = me.role;
+            seat.muted = !voiceStream;
+            saveVoiceSeats();
+            renderVoiceSeatsGrid();
+            closeSeatActionModal();
+            showToast(`সিট #${seat.seatNo}-এ বসেছেন`);
+        }
+
+        function leaveCurrentVoiceSeat() {
+            let left = false;
+            state.voiceSeats.forEach(s => {
+                if (s.isSelf) {
+                    s.occupied = false;
+                    s.isSelf = false;
+                    s.userName = '';
+                    s.muted = true;
+                    s.speaking = false;
+                    left = true;
+                }
+            });
+            if (left) {
+                stopLiveMicrophone();
+                saveVoiceSeats();
+                renderVoiceSeatsGrid();
+                showToast('সিট ছেড়ে দিয়েছেন');
+            }
+        }
+
+        function toggleSeatMute(idx) {
+            const seat = state.voiceSeats[idx];
+            if (!seat || !seat.isSelf) return;
+            if (seat.muted) {
+                toggleLiveMicrophone(true);
+            } else {
+                stopLiveMicrophone();
+            }
+            closeSeatActionModal();
+        }
+
+        function toggleSeatLock(idx) {
+            const seat = state.voiceSeats[idx];
+            if (!seat || seat.occupied) return;
+            seat.locked = !seat.locked;
+            saveVoiceSeats();
+            renderVoiceSeatsGrid();
+            closeSeatActionModal();
+            showToast(seat.locked ? `সিট #${seat.seatNo} লক করা হয়েছে` : `সিট #${seat.seatNo} আন্লক করা হয়েছে`);
+        }
+
+        function kickFromSeat(idx) {
+            const seat = state.voiceSeats[idx];
+            if (!seat) return;
+            seat.occupied = false;
+            seat.isSelf = false;
+            seat.userName = '';
+            seat.muted = true;
+            seat.speaking = false;
+            saveVoiceSeats();
+            renderVoiceSeatsGrid();
+            closeSeatActionModal();
+            showToast(`সিট #${seat.seatNo} খালি করা হয়েছে`);
+        }
+
+        function sendSeatHeart(idx) {
+            const seat = state.voiceSeats[idx];
+            if (!seat) return;
+            seat.hearts = (seat.hearts || 0) + 1;
+            saveVoiceSeats();
+            renderVoiceSeatsGrid();
+            openSeatActionModal(idx);
+        }
+
+        function updateMicUiState(isLive) {
+            const btn = document.getElementById('voiceMicToggleBtn');
+            const icon = document.getElementById('voiceMicIcon');
+            const label = document.getElementById('voiceMicLabel');
+            if (icon) icon.className = isLive ? 'fa-solid fa-microphone' : 'fa-solid fa-microphone-slash';
+            if (label) label.textContent = isLive ? 'মাইক চালু' : 'মাইক বন্ধ';
+            if (btn) {
+                btn.className = isLive
+                    ? 'px-2.5 py-1 rounded-full bg-emerald-500 text-black border border-emerald-300 text-[10px] font-bold flex items-center gap-1'
+                    : 'px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-bold text-emerald-200 flex items-center gap-1';
+            }
+        }
+
+        async function toggleLiveMicrophone(forceOn = false) {
+            if (voiceStream && !forceOn) {
+                stopLiveMicrophone();
+                showToast('মাইক্রোফোন বন্ধ করা হয়েছে');
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('এই ব্রাউজারে মাইক্রোফোন সাপোর্ট নেই');
+                return;
+            }
+            try {
+                voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                voiceAudioCtx = new AudioCtx();
+                const source = voiceAudioCtx.createMediaStreamSource(voiceStream);
+                voiceAnalyser = voiceAudioCtx.createAnalyser();
+                voiceAnalyser.fftSize = 256;
+                source.connect(voiceAnalyser);
+
+                let mySeat = state.voiceSeats.find(s => s.isSelf);
+                if (!mySeat) {
+                    const freeIdx = state.voiceSeats.findIndex(s => !s.occupied && !s.locked);
+                    if (freeIdx !== -1) takeVoiceSeat(freeIdx);
+                    mySeat = state.voiceSeats.find(s => s.isSelf);
+                }
+                if (mySeat) mySeat.muted = false;
+
+                updateMicUiState(true);
+                startVoiceLevelMeter();
+                saveVoiceSeats();
+                renderVoiceSeatsGrid();
+                showToast('লাইভ মাইক্রোফোন চালু হয়েছে');
+            } catch (err) {
+                stopLiveMicrophone();
+                showToast('মাইক অনুমতি দেওয়া হয়নি বা ব্লকড');
+            }
+        }
+
+        function stopLiveMicrophone() {
+            if (voiceMeterFrame) cancelAnimationFrame(voiceMeterFrame);
+            voiceMeterFrame = null;
+            if (voiceStream) {
+                voiceStream.getTracks().forEach(t => t.stop());
+                voiceStream = null;
+            }
+            if (voiceAudioCtx) {
+                voiceAudioCtx.close().catch(() => {});
+                voiceAudioCtx = null;
+            }
+            voiceAnalyser = null;
+            state.voiceSeats.forEach(s => {
+                s.speaking = false;
+                if (s.isSelf) s.muted = true;
+            });
+            updateMicUiState(false);
+            saveVoiceSeats();
+            renderVoiceSeatsGrid();
+        }
+
+        function startVoiceLevelMeter() {
+            if (!voiceAnalyser) return;
+            const data = new Uint8Array(voiceAnalyser.frequencyBinCount);
+            const tick = () => {
+                if (!voiceAnalyser) return;
+                voiceAnalyser.getByteFrequencyData(data);
+                const avg = data.reduce((a, b) => a + b, 0) / data.length;
+                const speakingNow = avg > 18;
+                let changed = false;
+                state.voiceSeats.forEach(s => {
+                    if (s.isSelf && !s.muted && s.speaking !== speakingNow) {
+                        s.speaking = speakingNow;
+                        changed = true;
+                    }
+                });
+                if (changed) renderVoiceSeatsGrid();
+                voiceMeterFrame = requestAnimationFrame(tick);
+            };
+            voiceMeterFrame = requestAnimationFrame(tick);
+        }
+
+        function toggleRoomSpeaker() {
+            roomSpeakerMuted = !roomSpeakerMuted;
+            const icon = document.getElementById('voiceSpeakerIcon');
+            const label = document.getElementById('voiceSpeakerLabel');
+            if (icon) icon.className = roomSpeakerMuted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+            if (label) label.textContent = roomSpeakerMuted ? 'স্পিকার বন্ধ' : 'স্পিকার চালু';
+            renderVoiceSeatsGrid();
+            showToast(roomSpeakerMuted ? 'রুম স্পিকার মিউট করা হয়েছে' : 'রুম স্পিকার চালু করা হয়েছে');
+        }
+
+        renderVoiceSeatsGrid();

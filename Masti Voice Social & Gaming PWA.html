@@ -1,0 +1,185 @@
+<!-- ... existing code ... -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Masti" />
+  <title>Masti — Global Voice Club &amp; Gaming PWA</title>
+  <style>
+<!-- ... existing code ... -->
+    <header>
+      <div class="brand">
+        <div class="logo" id="brandLogo">M</div>
+        <div>
+          <h1 id="appTitle">Masti • BD FC ✞TOM &amp; JERRY✞ AG</h1>
+          <small>ID: <span id="roomIdText">00001</span> • <span class="badge svip">SVIP4</span> • <span id="roomTagText">Game</span></small>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="openInfoSettingsBtn" class="gold">Information setting</button>
+        <button id="openAuthBtn" class="primary">অ্যাকাউন্ট খুলুন / Sign In</button>
+        <button id="openGroupHubBtn" class="gold">Open Big Group</button>
+        <button id="openGiftsBtn" class="primary">Gifts / Magic</button>
+        <button id="adminBtn" class="warn">Admin</button>
+      </div>
+    </header>
+
+    <div class="banner">
+      <div>
+        <strong id="bannerTitle">Masti Global Voice Club — Open Big Group</strong><br />
+        <span id="bannerText">অ্যাকাউন্ট খুলুন, এক ক্লিকে ভয়েস রুম চালু করুন, গ্লোবাল আড্ডা দিন এবং Facebook, Messenger, Instagram-এ শেয়ার করুন।</span>
+      </div>
+      <div class="row" style="flex:0 0 auto;">
+        <button id="pttBtn" class="gold">🎙️ Hold to Talk (PTT)</button>
+        <button id="startVoiceRoomBtn" class="primary">▶️ Start Voice Room</button>
+        <button id="shareRoomBtn">📤 Share Room</button>
+        <button id="voicePingBtn" class="primary">📣 Voice Ping</button>
+      </div>
+    </div>
+
+    <!-- কুইক ভয়েস ক্লাব ও শেয়ার বার (সবাই যেন সহজে রুম চালু ও শেয়ার করতে পারে) -->
+    <div class="card" style="margin-top:12px;">
+      <div class="card-head" style="margin-bottom:8px;">
+        <h2>Masti Global Voice Club — Quick Setup</h2>
+        <span class="pill" id="liveRoomStatusPill">Standby</span>
+      </div>
+      <div class="row">
+        <button id="quickCreateAccountBtn" class="primary">১. অ্যাকাউন্ট খুলুন</button>
+        <button id="quickStartClubBtn" class="gold">২. ভয়েস রুম চালু করুন</button>
+        <button id="quickShareFbBtn">Facebook</button>
+        <button id="quickShareMsgBtn">Messenger</button>
+        <button id="quickShareIgBtn">Instagram</button>
+        <button id="quickCopyInviteBtn">লিংক কপি</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: ROOM -->
+    <section class="view active" id="view-room">
+<!-- ... existing code ... -->
+      <div class="card">
+        <div class="card-head">
+          <h2>Members &amp; Personal Share (<span id="memberCountLabel">2972/20000</span>)</h2>
+          <input id="memberSearch" type="text" placeholder="Enter ID/ nickname" style="max-width:220px;" />
+        </div>
+        <div id="membersList"></div>
+      </div>
+    </section>
+<!-- ... existing code ... -->
+      <div class="card">
+        <div class="card-head">
+          <h2>Direct Messages &amp; Family</h2>
+          <span class="pill">27 Unread</span>
+        </div>
+        <div id="dmList"></div>
+      </div>
+    </section>
+<!-- ... existing code ... -->
+      <label class="note">Display Name</label>
+      <input id="authNameInput" type="text" placeholder="যেমন: Rakib BD" />
+      <label class="note">Email / Phone (Optional for quick Masti ID)</label>
+      <input id="authContactInput" type="text" placeholder="যেমন: +88017... বা email" />
+      <label class="note">Custom ID / Handle</label>
+      <input id="authIdInput" type="text" placeholder="যেমন: MASTI_01" />
+      <label class="note">Country / Region</label>
+<!-- ... existing code ... -->
+      <div class="row">
+        <button id="saveAuthBtn" class="primary">Create Account &amp; Start Room</button>
+        <button id="resetAuthBtn" class="danger">Guest Mode</button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing ... -->
+      function renderRoom() {
+        document.getElementById("roomIdText").textContent = state.roomInfo.id;
+        document.getElementById("roomTagText").textContent = state.roomInfo.tag;
+        document.getElementById("roomVolText").textContent = state.roomVolume;
+        document.getElementById("memberCountLabel").textContent = `${state.memberTotal}/${state.memberCap}`;
+        const statusPill = document.getElementById("liveRoomStatusPill");
+        if (statusPill) statusPill.textContent = roomLive ? "LIVE • গ্লোবাল আড্ডা চালু" : "Standby • চালু করুন";
+        const startBtn = document.getElementById("startVoiceRoomBtn");
+        if (startBtn) startBtn.textContent = roomLive ? "⏹️ Stop Voice Room" : "▶️ Start Voice Room";
+        const quickStartBtn = document.getElementById("quickStartClubBtn");
+        if (quickStartBtn) quickStartBtn.textContent = roomLive ? "২. রুম LIVE আছে" : "২. ভয়েস রুম চালু করুন";
+        renderSeats();
+        renderRoomChat();
+      }
+<!-- ... existing ... -->
+      function renderMembers() {
+        const q = (document.getElementById("memberSearch")?.value || "").trim().toLowerCase();
+        const list = document.getElementById("membersList");
+        if (!list) return;
+        const filtered = state.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
+        list.innerHTML = filtered.map(m => `
+          <div class="member-row">
+            <img class="mini-av" src="${esc(m.avatar)}" alt="" onerror="this.src='https://placehold.co/90x90/221b42/fff?text=M'" />
+            <div style="flex:1;min-width:0;">
+              <div><strong>${esc(m.name)}</strong> <span class="badge ${m.role === "Owner" ? "svip" : "admin"}">${esc(m.role)}</span></div>
+              <div class="note">ID: ${esc(m.id)} • ${esc(m.seen)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" data-user-fb="${esc(m.name)}">FB</button>
+              <button type="button" data-user-msg="${esc(m.name)}">MSG</button>
+              <button type="button" data-user-ig="${esc(m.name)}">IG</button>
+              <button type="button" data-share-user="${esc(m.name)}">Group</button>
+            </div>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-user-fb]").forEach(btn => { btn.onclick = () => shareTo("fb", `${btn.dataset.userFb} • Masti`); });
+        list.querySelectorAll("[data-user-msg]").forEach(btn => { btn.onclick = () => shareTo("msg", `${btn.dataset.userFb || btn.dataset.userMsg} • Masti`); });
+        list.querySelectorAll("[data-user-ig]").forEach(btn => { btn.onclick = () => shareTo("ig", `${btn.dataset.userIg} • Masti`); });
+        list.querySelectorAll("[data-share-user]").forEach(btn => {
+          btn.onclick = () => {
+            document.getElementById("newGroupNameInput").value = `${btn.dataset.shareUser} • Masti Club`;
+            renderBigGroups();
+            openModal("groupModal");
+            toast(`${btn.dataset.shareUser}-এর জন্য শেয়ার অপশন খোলা হয়েছে।`);
+          };
+        });
+      }
+<!-- ... existing ... -->
+      function renderDms() {
+        const wrap = document.getElementById("dmList");
+        if (!wrap) return;
+        wrap.innerHTML = state.dms.map((d, i) => `
+          <div class="member-row" data-dm-idx="${i}" style="cursor:pointer;">
+            <img class="mini-av" src="${esc(d.avatar)}" alt="" onerror="this.src='https://placehold.co/90x90/221b42/fff?text=M'" />
+            <div style="flex:1;min-width:0;">
+              <div><strong>${esc(d.name)}</strong> ${d.tag ? `<span class="pill">${esc(d.tag)}</span>` : ""}</div>
+              <div class="note">${esc(d.last)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="note">${esc(d.time)}</div>
+              ${d.unread ? `<span class="badge svip">${d.unread}</span>` : ""}
+              <div style="display:flex;gap:4px;justify-content:flex-end;margin-top:4px;flex-wrap:wrap;">
+                <button type="button" data-dm-fb="${esc(d.name)}" style="padding:4px 7px;font-size:11px;">FB</button>
+                <button type="button" data-dm-share="${esc(d.name)}" style="padding:4px 7px;font-size:11px;">MSG</button>
+                <button type="button" data-dm-ig="${esc(d.name)}" style="padding:4px 7px;font-size:11px;">IG</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        wrap.querySelectorAll("[data-dm-fb]").forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); shareTo("fb", `${btn.dataset.dmFb} DM`); }; });
+        wrap.querySelectorAll("[data-dm-share]").forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); shareTo("msg", `${btn.dataset.dmShare} DM`); }; });
+        wrap.querySelectorAll("[data-dm-ig]").forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); shareTo("ig", `${btn.dataset.dmIg} DM`); }; });
+        wrap.querySelectorAll(".member-row").forEach(row => {
+          row.onclick = () => {
+            const d = state.dms[Number(row.dataset.dmIdx)];
+            if (!d) return;
+            d.unread = 0;
+            state.roomChat.push({ sender: "DM → " + d.name, text: "Opened personal chat & voice invite." });
+            saveState(); renderDms(); switchView("view-room");
+            toast(`${d.name} চ্যাট ও ভয়েস রুমে যুক্ত হয়েছেন।`);
+          };
+        });
+      }
+<!-- ... existing ... -->
+      document.getElementById("quickCreateAccountBtn").onclick = () => openModal("authModal");
+      document.getElementById("quickStartClubBtn").onclick = () => document.getElementById("startVoiceRoomBtn").click();
+      document.getElementById("quickShareFbBtn").onclick = () => shareTo("fb");
+      document.getElementById("quickShareMsgBtn").onclick = () => shareTo("msg");
+      document.getElementById("quickShareIgBtn").onclick = () => shareTo("ig");
+      document.getElementById("quickCopyInviteBtn").onclick = () => {
+        navigator.clipboard?.writeText(getShareUrl("quick")).catch(() => {});
+        toast("Masti গ্লোবাল ইনভাইট লিংক কপি হয়েছে!");
+      };
+
+      document.getElementById("startVoiceRoomBtn").onclick = async () => {
+<!-- ... existing ... -->

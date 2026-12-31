@@ -1,0 +1,762 @@
+<!-- ... existing code ... -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MastiZone (মাস্তি জোন) - আড্ডা, ভয়েস ক্লাব ও গেম জোন</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+<!-- ... existing code ... -->
+        .seat-ring {
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.35);
+            transition: all 0.25s ease;
+        }
+        .seat-ring:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 0 22px rgba(251, 191, 36, 0.65);
+        }
+        @keyframes spinSlot {
+            0% { transform: translateY(-6px); }
+            50% { transform: translateY(6px); }
+            100% { transform: translateY(0); }
+        }
+        .slot-spin {
+            animation: spinSlot 0.15s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+    <!-- ==================== WELCOME / MULTI-SOCIAL LOGIN & BIG GROUP MODAL ==================== -->
+    <div id="welcomeModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-100 my-auto">
+            <!-- Brand Header -->
+            <div class="text-center mb-4">
+                <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 via-purple-600 to-amber-500 text-white rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-lg">
+                    <i class="fa-solid fa-fire-flame-curved text-3xl"></i>
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold mb-1">
+                    <i class="fa-solid fa-sparkles"></i> আনন্দ, উৎসব ও আড্ডার সেরা প্ল্যাটফর্ম
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">MastiZone (মাস্তি জোন)</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">ভয়েস ক্লাব, বিগ গ্রুপ আড্ডা, লাইভ বোর্ড এবং লুডু-স্লট গেম জোন!</p>
+            </div>
+
+            <!-- Multi-Platform Quick Account Opening / Login (No Password Required) -->
+            <div class="mb-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                <div class="flex items-center justify-between mb-2.5">
+                    <p class="text-xs font-bold text-slate-700">পাসওয়ার্ড ছাড়াই এক ক্লিকে লগইন করুন</p>
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">No Password</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button type="button" onclick="passwordlessLogin('Facebook', '#1877F2')" class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition shadow-2xs cursor-pointer">
+                        <i class="fa-brands fa-facebook text-lg text-[#1877F2]"></i>
+                        <span class="text-xs font-bold text-slate-800">Facebook</span>
+                    </button>
+                    <button type="button" onclick="passwordlessLogin('Instagram', '#E4405F')" class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-pink-500 hover:bg-pink-50 transition shadow-2xs cursor-pointer">
+                        <i class="fa-brands fa-instagram text-lg text-[#E4405F]"></i>
+                        <span class="text-xs font-bold text-slate-800">Instagram</span>
+                    </button>
+                    <button type="button" onclick="passwordlessLogin('Gmail', '#EA4335')" class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-red-500 hover:bg-red-50 transition shadow-2xs cursor-pointer">
+                        <i class="fa-solid fa-envelope text-lg text-[#EA4335]"></i>
+                        <span class="text-xs font-bold text-slate-800">Gmail</span>
+                    </button>
+                    <button type="button" onclick="togglePhoneInput()" class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 transition shadow-2xs cursor-pointer">
+                        <i class="fa-solid fa-phone text-lg text-emerald-600"></i>
+                        <span class="text-xs font-bold text-slate-800">Number</span>
+                    </button>
+                </div>
+
+                <!-- Phone / Gmail Direct Input (No Password) -->
+                <div id="phoneEmailBox" class="hidden mt-2.5 pt-2.5 border-t border-slate-200 flex gap-2">
+                    <input type="text" id="contactInput" placeholder="শুধু নম্বর বা Gmail লিখুন (পাসওয়ার্ড লাগবে না)" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <button type="button" onclick="verifyContactLogin()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition cursor-pointer">সরাসরি ঢুকুন</button>
+                </div>
+                <div id="loggedAccountBadge" class="hidden mt-2 text-center text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg py-1 px-2"></div>
+
+                <!-- Official MastiZone DP / Logo Quick Actions -->
+                <div class="mt-2.5 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-600">অফিশিয়াল MastiZone লোগো/ডিপি:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="applyOfficialMastiZoneLogo()" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-800 text-[11px] font-bold transition cursor-pointer">ডিপিতে সেট করুন</button>
+                        <button type="button" onclick="downloadOfficialMastiZoneLogo()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition cursor-pointer">PNG ডাউনলোড</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">আপনার নাম / নিকনেম</label>
+                        <input type="text" id="userNameInput" placeholder="যেমন: আরিফ, তানিয়া..." maxlength="20"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">আপনার দেশ ও পতাকা (Auto)</label>
+                        <div class="flex items-center gap-1.5">
+                            <span id="loginFlagPreview" class="px-2.5 py-2.5 rounded-xl bg-slate-100 border border-slate-300 text-base leading-none shrink-0" title="ডিটেক্টেড পতাকা">🌍</span>
+                            <select id="countrySelect" onchange="onCountryChange()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="AUTO" data-flag="🌍" data-name="Auto">🌐 অটো ডিটেক্ট (সব দেশ)</option>
+                                <option value="BD" data-flag="🇧🇩" data-name="Bangladesh">🇧🇩 বাংলাদেশ (Bangladesh)</option>
+                                <option value="ES" data-flag="🇪🇸" data-name="Spain">🇪🇸 স্পেন (Spain)</option>
+                                <option value="IN" data-flag="🇮🇳" data-name="India">🇮🇳 ভারত (India)</option>
+                                <option value="US" data-flag="🇺🇸" data-name="USA">🇺🇸 যুক্তরাষ্ট্র (USA)</option>
+                                <option value="SA" data-flag="🇸🇦" data-name="Saudi Arabia">🇸🇦 সৌদি আরব (Saudi Arabia)</option>
+                                <option value="AE" data-flag="🇦🇪" data-name="UAE">🇦🇪 সংযুক্ত আরব আমিরাত (UAE)</option>
+                                <option value="GB" data-flag="🇬🇧" data-name="UK">🇬🇧 যুক্তরাজ্য (UK)</option>
+                                <option value="CA" data-flag="🇨🇦" data-name="Canada">🇨🇦 কানাডা (Canada)</option>
+                                <option value="PK" data-flag="🇵🇰" data-name="Pakistan">🇵🇰 পাকিস্তান (Pakistan)</option>
+                                <option value="QA" data-flag="🇶🇦" data-name="Qatar">🇶🇦 কাতার (Qatar)</option>
+                                <option value="MY" data-flag="🇲🇾" data-name="Malaysia">🇲🇾 মালয়েশিয়া (Malaysia)</option>
+                                <option value="SG" data-flag="🇸🇬" data-name="Singapore">🇸🇬 সিঙ্গাপুর (Singapore)</option>
+                                <option value="IT" data-flag="🇮🇹" data-name="Italy">🇮🇹 ইতালি (Italy)</option>
+                                <option value="FR" data-flag="🇫🇷" data-name="France">🇫🇷 ফ্রান্স (France)</option>
+                                <option value="DE" data-flag="🇩🇪" data-name="Germany">🇩🇪 জার্মানি (Germany)</option>
+                                <option value="AU" data-flag="🇦🇺" data-name="Australia">🇦🇺 অস্ট্রেলিয়া (Australia)</option>
+                                <option value="JP" data-flag="🇯🇵" data-name="Japan">🇯🇵 জাপান (Japan)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">গ্রুপ টাইপ ও রুম কোড</label>
+                        <div class="flex gap-1.5">
+                            <select id="groupSizeSelect" class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-amber-50 text-amber-900 font-bold text-xs outline-none">
+                                <option value="BIG">🔥 বিগ গ্রুপ (৫০০+)</option>
+                                <option value="VIP">👑 VIP ক্লাব (১০০)</option>
+                            </select>
+                            <input type="text" id="roomCodeInput" placeholder="কোড (অটো)" maxlength="10"
+                                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none transition text-xs font-mono uppercase">
+                        </div>
+                    </div>
+                    <div class="flex items-end">
+                        <div class="w-full px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold flex items-center justify-between">
+                            <span>কান্ট্রি স্ট্যাটাস:</span>
+                            <span id="detectedCountryLabel" class="font-extrabold">শনাক্ত হচ্ছে...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="joinRoomBtn" type="button"
+                    class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-base cursor-pointer">
+                    <span>MastiZone-এ প্রবেশ করুন</span>
+                    <i class="fa-solid fa-rocket"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-30 shadow-sm shrink-0">
+        <!-- Brand & Room Info -->
+        <div class="flex items-center gap-2.5 min-w-0">
+            <label for="groupPhotoInput" title="গ্রুপ ফটো পরিবর্তন করুন" class="relative w-10 h-10 bg-gradient-to-tr from-indigo-600 to-purple-600 text-white rounded-xl flex items-center justify-center shrink-0 shadow-sm cursor-pointer overflow-hidden group">
+                <img id="groupPhotoImg" src="" alt="Group" class="hidden w-full h-full object-cover">
+                <i id="groupPhotoIcon" class="fa-solid fa-camera text-base group-hover:scale-110 transition"></i>
+                <span class="absolute bottom-0 inset-x-0 bg-black/55 text-[8px] text-center text-white leading-tight py-0.5">ফটো</span>
+            </label>
+            <input type="file" id="groupPhotoInput" accept="image/*" class="hidden">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 id="appBrandTitle" class="font-extrabold text-base sm:text-lg bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent truncate">MastiZone</h1>
+                    <span id="bigGroupBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+                        <i class="fa-solid fa-users"></i> বিগ গ্রুপ
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="relative w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+                        <span id="onlineCount">১ জন অনলাইন</span>
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                    <span>রুম:</span>
+                    <span id="displayRoomId" class="font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">---</span>
+                    <span id="navCountryBadge" class="text-[11px] font-bold text-slate-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">🌍 Global</span>
+                    <span id="navAccountProvider" class="text-[10px] font-semibold text-purple-600 bg-purple-50 px-1.5 py-0.5 rounded hidden sm:inline"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons (Games, WhatsApp Share, Copy Link, Download App/Board) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Game Zone Button -->
+            <button id="openGamesBtn" type="button" title="লুডু, স্লট, পিজ্জা ও স্নেক গেম খেলুন"
+                class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-gamepad text-sm"></i>
+                <span>গেম জোন</span>
+            </button>
+
+            <!-- WhatsApp Share Button -->
+            <button id="whatsappShareBtn" type="button" title="হোয়াটসঅ্যাপে বন্ধুদের আমন্ত্রণ জানান"
+                class="bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white font-semibold px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                <i class="fa-brands fa-whatsapp text-base sm:text-lg"></i>
+                <span class="hidden md:inline">হোয়াটসঅ্যাপে শেয়ার</span>
+                <span class="md:hidden">শেয়ার</span>
+            </button>
+
+            <!-- Copy Invite Link -->
+            <button id="copyLinkBtn" type="button" title="ইনভাইট লিংক কপি করুন"
+                class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-medium p-2 sm:px-3 sm:py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition border border-slate-200 cursor-pointer">
+                <i class="fa-solid fa-link"></i>
+                <span class="hidden lg:inline">লিংক কপি</span>
+            </button>
+<!-- ... existing code ... -->
+            <!-- TOP VIP ROOM BANNER & 10 ROYAL SEATS (Like Screenshot) -->
+            <div class="z-20 px-2.5 sm:px-4 pt-2 pb-2.5 bg-gradient-to-b from-black/55 to-transparent shrink-0">
+                <!-- Room Title & SVIP Badge -->
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 bg-black/45 border border-amber-500/30 rounded-full px-2.5 py-1 backdrop-blur-md">
+                        <label for="groupPhotoInput" class="w-6 h-6 rounded-lg bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-900 font-bold text-xs shadow overflow-hidden cursor-pointer">
+                            <img id="bannerGroupPhoto" src="" alt="" class="hidden w-full h-full object-cover">
+                            <i id="bannerGroupIcon" class="fa-solid fa-crown"></i>
+                        </label>
+                        <span id="bannerClubName" class="text-xs sm:text-sm font-bold text-amber-300 tracking-wide truncate max-w-[140px] sm:max-w-xs">MastiZone বিগ গ্রুপ</span>
+                        <span class="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-xs">SVIP4</span>
+                    </div>
+
+                    <!-- User Coin Balance & Gift Box Trigger -->
+                    <div class="flex items-center gap-1.5">
+                        <button id="topCoinBtn" type="button" title="ফ্রি কয়েন নিন" class="flex items-center gap-1 bg-black/50 hover:bg-black/70 border border-amber-400/40 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold backdrop-blur-md transition cursor-pointer">
+                            <i class="fa-solid fa-coins text-amber-400"></i>
+                            <span id="topCoinDisplay">50000</span>
+                            <span class="text-[10px] bg-amber-500 text-slate-950 rounded-full w-3.5 h-3.5 inline-flex items-center justify-center font-black ml-0.5">+</span>
+                        </button>
+                        <button id="openGiftBoxBtn" type="button" class="flex items-center gap-1.5 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:opacity-95 active:scale-95 text-white px-3 py-1 rounded-full text-xs font-bold shadow-md transition cursor-pointer">
+                            <i class="fa-solid fa-gift animate-bounce"></i>
+                            <span>গিফট বক্স</span>
+                        </button>
+                    </div>
+                </div>
+<!-- ... existing code ... -->
+                    <button id="openGiftBoxBtnBottom" type="button" title="গিফট পাঠান"
+                        class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 text-white font-bold text-xs flex items-center gap-1 shadow-xs hover:opacity-95 transition cursor-pointer">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="hidden sm:inline">গিফট</span>
+                    </button>
+
+                    <!-- Mini Game Shortcut on Toolbar -->
+                    <button id="toolbarGameBtn" type="button" title="গেম জোন (লুডু, স্লট, পিজ্জা, স্নেক)"
+                        class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs flex items-center gap-1 shadow-xs hover:opacity-95 transition cursor-pointer">
+                        <i class="fa-solid fa-dice"></i>
+                        <span class="hidden sm:inline">গেমস</span>
+                    </button>
+
+                    <!-- Clear Board -->
+                    <button id="clearBoardBtn" type="button" title="বোর্ড পরিষ্কার করুন"
+                        class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span class="hidden sm:inline">মুছুন</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== GAME ZONE MODAL (LUDO, SLOTS, DELICIOUS PIZZA, SNAKE, TIC-TAC-TOE) ==================== -->
+        <div id="gameZoneModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+            <div class="w-full max-w-2xl bg-[#141726] text-white rounded-3xl border border-amber-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+                <!-- Modal Header -->
+                <div class="px-4 py-3 bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 border-b border-white/10 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shadow">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-base text-amber-300">MastiZone গেম জোন</h3>
+                            <p class="text-[11px] text-slate-300">কয়েন জিতুন এবং বন্ধুদের সাথে মজা করুন!</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-black/40 border border-amber-400/40 text-amber-300 px-2.5 py-1 rounded-full text-xs font-bold">
+                            <i class="fa-solid fa-coins text-amber-400 mr-1"></i><span id="gameCoinBalance">50000</span>
+                        </span>
+                        <button id="closeGameZoneBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Game Selection Tabs -->
+                <div class="flex items-center gap-1.5 px-3 py-2.5 bg-[#0f111c] border-b border-white/10 overflow-x-auto no-scrollbar shrink-0">
+                    <button onclick="switchGameTab('ludo')" id="gtab-ludo" class="game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 whitespace-nowrap cursor-pointer">🎲 লুডু ক্লাব</button>
+                    <button onclick="switchGameTab('slots')" id="gtab-slots" class="game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 whitespace-nowrap cursor-pointer">🎰 রয়্যাল স্লট</button>
+                    <button onclick="switchGameTab('pizza')" id="gtab-pizza" class="game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 whitespace-nowrap cursor-pointer">🍕 ডেলিশিয়াস পিজ্জা</button>
+                    <button onclick="switchGameTab('snake')" id="gtab-snake" class="game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 whitespace-nowrap cursor-pointer">🐍 স্নেক গেম</button>
+                    <button onclick="switchGameTab('ttt')" id="gtab-ttt" class="game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 whitespace-nowrap cursor-pointer">⭕ টিক-ট্যাক-টো</button>
+                </div>
+
+                <!-- Game Content Area -->
+                <div class="p-4 overflow-y-auto flex-1">
+                    <!-- 1. LUDO GAME -->
+                    <div id="game-ludo" class="game-panel space-y-4 text-center">
+                        <div class="bg-gradient-to-br from-emerald-900/50 to-slate-900 p-4 rounded-2xl border border-emerald-500/30">
+                            <h4 class="font-bold text-emerald-300 text-sm mb-1">🎲 মাল্টিপ্লেয়ার লুডু রেস (৩০ ঘরে পৌঁছান!)</h4>
+                            <p class="text-xs text-slate-300 mb-3">ছক্কা চালুন! আগে ৩০ ঘরে পৌঁছালে জিতবেন +২০০০ কয়েন।</p>
+                            
+                            <!-- Track Progress -->
+                            <div class="space-y-2.5 text-left bg-black/40 p-3 rounded-xl mb-4">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold text-amber-300 mb-1">
+                                        <span>🔴 আপনি (Player 1)</span>
+                                        <span id="ludoP1Pos">ঘর: 0 / 30</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="ludoP1Bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold text-sky-300 mb-1">
+                                        <span>🔵 বন্ধু / বট (Player 2)</span>
+                                        <span id="ludoP2Pos">ঘর: 0 / 30</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                                        <div id="ludoP2Bar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dice Display & Roll Button -->
+                            <div class="flex flex-col items-center gap-3">
+                                <div id="ludoDiceBox" class="w-16 h-16 rounded-2xl bg-white text-slate-900 flex items-center justify-center text-4xl font-black shadow-lg border-4 border-amber-400">🎲</div>
+                                <p id="ludoStatusText" class="text-xs font-semibold text-amber-200">আপনার চাল! ছক্কা ঘোরান</p>
+                                <div class="flex gap-2">
+                                    <button onclick="rollLudoDice()" id="rollLudoBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer">🎲 ছক্কা চালুন</button>
+                                    <button onclick="resetLudoGame()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">রিসেট</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. ROYAL SLOTS GAME -->
+                    <div id="game-slots" class="game-panel hidden space-y-4 text-center">
+                        <div class="bg-gradient-to-br from-purple-900/60 to-slate-900 p-4 rounded-2xl border border-amber-500/40">
+                            <h4 class="font-bold text-amber-300 text-sm mb-1">🎰 MastiZone রয়্যাল স্লট মেশিন</h4>
+                            <p class="text-xs text-slate-300 mb-4">স্পিন প্রতি খরচ ১০০ কয়েন। ৩টি মিলে গেলে জ্যাকপট ৫০০০ কয়েন!</p>
+                            
+                            <div class="flex justify-center gap-3 my-4">
+                                <div id="slotReel1" class="w-20 h-24 rounded-2xl bg-slate-950 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-inner">🍒</div>
+                                <div id="slotReel2" class="w-20 h-24 rounded-2xl bg-slate-950 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-inner">💎</div>
+                                <div id="slotReel3" class="w-20 h-24 rounded-2xl bg-slate-950 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-inner">7️⃣</div>
+                            </div>
+
+                            <p id="slotResultText" class="text-xs font-bold text-amber-200 mb-3">ভাগ্য পরীক্ষা করতে SPIN বাটনে চাপুন!</p>
+                            <button onclick="spinSlotMachine()" id="spinSlotBtn" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition cursor-pointer">
+                                🎰 SPIN (১০০ কয়েন)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. DELICIOUS PIZZA GAME -->
+                    <div id="game-pizza" class="game-panel hidden space-y-4 text-center">
+                        <div class="bg-gradient-to-br from-orange-900/50 to-slate-900 p-4 rounded-2xl border border-orange-500/40">
+                            <h4 class="font-bold text-orange-300 text-sm mb-1">🍕 ডেলিশিয়াস পিজ্জা শপ (Delicious Pizza)</h4>
+                            <p class="text-xs text-slate-300 mb-3">কাস্টমারের অর্ডার অনুযায়ী পিজ্জার টপিং বেছে নিয়ে পিজ্জা সার্ভ করুন!</p>
+                            
+                            <div class="bg-black/40 p-3 rounded-xl mb-3">
+        // --- Multi-Social Passwordless Login & Official Logo Functions ---
+        const COUNTRY_MAP = {
+            BD: { flag: '🇧🇩', name: 'Bangladesh' },
+            ES: { flag: '🇪🇸', name: 'Spain' },
+            IN: { flag: '🇮🇳', name: 'India' },
+            US: { flag: '🇺🇸', name: 'USA' },
+            SA: { flag: '🇸🇦', name: 'Saudi Arabia' },
+            AE: { flag: '🇦🇪', name: 'UAE' },
+            GB: { flag: '🇬🇧', name: 'UK' },
+            CA: { flag: '🇨🇦', name: 'Canada' },
+            PK: { flag: '🇵🇰', name: 'Pakistan' },
+            QA: { flag: '🇶🇦', name: 'Qatar' },
+            MY: { flag: '🇲🇾', name: 'Malaysia' },
+            SG: { flag: '🇸🇬', name: 'Singapore' },
+            IT: { flag: '🇮🇹', name: 'Italy' },
+            FR: { flag: '🇫🇷', name: 'France' },
+            DE: { flag: '🇩🇪', name: 'Germany' },
+            AU: { flag: '🇦🇺', name: 'Australia' },
+            JP: { flag: '🇯🇵', name: 'Japan' }
+        };
+
+        let userCountry = { code: 'AUTO', flag: '🌍', name: 'Global' };
+
+        function detectUserCountry() {
+            const savedCode = localStorage.getItem('mz_country_code');
+            let detectedCode = 'ES';
+            try {
+                const lang = (navigator.language || navigator.userLanguage || '').toUpperCase();
+                const parts = lang.split('-');
+                if (parts.length > 1 && COUNTRY_MAP[parts[1]]) {
+                    detectedCode = parts[1];
+                } else if (lang.startsWith('BN')) {
+                    detectedCode = 'BD';
+                }
+            } catch (e) {}
+
+            const select = document.getElementById('countrySelect');
+            const chosen = (savedCode && savedCode !== 'AUTO' && COUNTRY_MAP[savedCode]) ? savedCode : detectedCode;
+            const info = COUNTRY_MAP[chosen] || { flag: '🌍', name: 'Global' };
+            userCountry = { code: chosen, flag: info.flag, name: info.name };
+
+            if (select) {
+                select.value = savedCode === 'AUTO' ? 'AUTO' : chosen;
+            }
+            updateCountryBadges();
+        }
+
+        window.onCountryChange = function() {
+            const select = document.getElementById('countrySelect');
+            if (!select) return;
+            const code = select.value;
+            localStorage.setItem('mz_country_code', code);
+
+            if (code === 'AUTO') {
+                localStorage.removeItem('mz_country_code');
+                detectUserCountry();
+            } else {
+                const opt = select.options[select.selectedIndex];
+                userCountry = {
+                    code,
+                    flag: opt.dataset.flag || '🌍',
+                    name: opt.dataset.name || code
+                };
+                updateCountryBadges();
+            }
+            showToast(`দেশ সেট হয়েছে: ${userCountry.flag} ${userCountry.name}`, 'success');
+        };
+
+        function updateCountryBadges() {
+            const preview = document.getElementById('loginFlagPreview');
+            const label = document.getElementById('detectedCountryLabel');
+            const navBadge = document.getElementById('navCountryBadge');
+            if (preview) preview.textContent = userCountry.flag;
+            if (label) label.textContent = `${userCountry.flag} ${userCountry.name}`;
+            if (navBadge) navBadge.textContent = `${userCountry.flag} ${userCountry.name}`;
+        }
+
+        detectUserCountry();
+            box.classList.toggle('hidden');
+            document.getElementById('contactInput')?.focus();
+        };
+
+        window.verifyContactLogin = function() {
+            const val = (document.getElementById('contactInput')?.value || '').trim();
+            if (!val) {
+                showToast('আপনার মোবাইল নম্বর বা Gmail লিখুন!', 'error');
+                return;
+            }
+            const isEmail = val.includes('@');
+            accountProvider = isEmail ? 'Gmail' : 'Number';
+            const derivedName = (document.getElementById('userNameInput')?.value || '').trim()
+                || (isEmail ? val.split('@')[0] : 'Masti_' + val.slice(-4));
+
+            localStorage.setItem('mz_provider', accountProvider);
+            localStorage.setItem('mz_user_name', derivedName);
+            const roomCode = (document.getElementById('roomCodeInput')?.value || '').trim() || localStorage.getItem('mz_room_code') || generateRoomCode();
+            enterRoom(derivedName, roomCode);
+        };
+
+        window.togglePhoneInput = function() {
+            const box = document.getElementById('phoneEmailBox');
+            box.classList.toggle('hidden');
+        };
+
+        window.verifyContactLogin = function() {
+            const val = document.getElementById('contactInput').value.trim();
+            if (!val) {
+                showToast('আপনার মোবাইল নম্বর বা ইমেইল লিখুন!', 'error');
+                return;
+            }
+            accountProvider = val.includes('@') ? 'Email' : 'Mobile';
+            const badge = document.getElementById('loggedAccountBadge');
+            badge.classList.remove('hidden');
+            badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${escapeHtml(val)} ভেরিফাইড!`;
+            const nameInput = document.getElementById('userNameInput');
+            if (!nameInput.value.trim()) {
+                nameInput.value = val.includes('@') ? val.split('@')[0] : 'Masti_' + val.slice(-4);
+            }
+            showToast('নম্বর/ইমেইল অ্যাকাউন্ট যুক্ত হয়েছে!', 'success');
+        };
+// ... existing code ...
+        // --- Welcome & Room Initialization ---
+        function enterRoom(name, code) {
+            userName = (name || '').trim() || localStorage.getItem('mz_user_name') || ('বন্ধু_' + Math.floor(100 + Math.random() * 900));
+            roomId = ((code || '').trim() || generateRoomCode()).toUpperCase();
+            groupType = document.getElementById('groupSizeSelect')?.value || 'BIG';
+            accountProvider = localStorage.getItem('mz_provider') || accountProvider || 'Guest';
+
+            localStorage.setItem('mz_user_name', userName);
+            localStorage.setItem('mz_room_code', roomId);
+            updateCountryBadges();
+            const navAcc = document.getElementById('navAccountProvider');
+            if (navAcc && accountProvider !== 'Guest') {
+                navAcc.textContent = `✓ ${accountProvider}`;
+                navAcc.classList.remove('hidden');
+            }
+            if (groupType === 'BIG') {
+                document.getElementById('bigGroupBadge')?.classList.remove('hidden');
+                document.getElementById('bannerClubName').textContent = `${userCountry.flag} MastiZone বিগ গ্রুপ (৫০০+)`;
+            } else {
+                document.getElementById('bannerClubName').textContent = `${userCountry.flag} MastiZone VIP ক্লাব`;
+            }
+
+            // Update URL hash so user can copy directly from address bar too
+            try {
+                window.history.replaceState(null, '', `#room=${roomId}`);
+            } catch (e) {}
+
+            // Initialize Canvas size properly after modal hides
+            setTimeout(() => {
+                resizeCanvas();
+            }, 50);
+
+            if (isFirebaseReady && currentUser) {
+                setupRealtimeListeners();
+                // Send system join message
+                sendChatMessage(`${userCountry.flag} ${userName} (${userCountry.name} • ${accountProvider}) MastiZone রুমে যুক্ত হয়েছেন!`);
+            } else {
+                // Local fallback demo message
+                renderChatMessages([
+                    { sender: 'MastiZone বট', text: `${userCountry.flag} স্বাগতম ${userName}! আপনার দেশের পতাকা (${userCountry.name}) অ্যাকাউন্টে সেট হয়েছে।`, createdAt: Date.now() }
+                ]);
+            }
+        }
+// ... existing code ...
+            const shareText = `🔥 চলে আসো আমার *MastiZone (মাস্তি জোন)* বিগ গ্রুপ ও ভয়েস ক্লাবে!\n\n🎮 এখানে আমরা একসাথে আড্ডা দেবো, ভয়েস সিটে বসবো, গিফট পাঠাবো এবং লুডু, রয়্যাল স্লট ও পিজ্জা গেম খেলবো!\n\n🔑 রুম কোড: *${roomId}*\n👉 সরাসরি যুক্ত হতে লিংকে ক্লিক করো:\n${inviteUrl}`;
+            
+            const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+// ... existing code ...
+            // 6. Listen to Room Settings (Group Photo & Club Name)
+            const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', `room_${roomId}_settings`, 'info');
+            onSnapshot(settingsDoc, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.groupPhoto) applyGroupPhotoUI(data.groupPhoto);
+                    if (data.clubName) {
+                        document.getElementById('appBrandTitle').textContent = data.clubName;
+                        document.getElementById('bannerClubName').textContent = data.clubName;
+                    }
+                }
+            }, (err) => console.error("Settings listener error:", err));
+        }
+
+        // ==================== GAME ZONE LOGIC (LUDO, SLOTS, PIZZA, SNAKE, TIC-TAC-TOE) ====================
+        function updateAllCoinDisplays() {
+            const topEl = document.getElementById('topCoinDisplay');
+            const boxEl = document.getElementById('giftBoxCoinDisplay');
+            const gameEl = document.getElementById('gameCoinBalance');
+            if (topEl) topEl.textContent = userCoins;
+            if (boxEl) boxEl.textContent = userCoins;
+            if (gameEl) gameEl.textContent = userCoins;
+        }
+
+        document.getElementById('openGamesBtn').addEventListener('click', () => {
+            updateAllCoinDisplays();
+            document.getElementById('gameZoneModal').classList.remove('hidden');
+            initTTT();
+        });
+        document.getElementById('toolbarGameBtn').addEventListener('click', () => {
+            updateAllCoinDisplays();
+            document.getElementById('gameZoneModal').classList.remove('hidden');
+            initTTT();
+        });
+        document.getElementById('closeGameZoneBtn').addEventListener('click', () => {
+            document.getElementById('gameZoneModal').classList.add('hidden');
+        });
+
+        window.switchGameTab = function(tabName) {
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`game-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.game-tab-btn').forEach(b => {
+                b.className = 'game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 whitespace-nowrap cursor-pointer';
+            });
+            document.getElementById(`gtab-${tabName}`).className = 'game-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 whitespace-nowrap cursor-pointer';
+        };
+
+        // 1. Ludo Logic
+        let ludoP1 = 0, ludoP2 = 0, ludoTurn = 1;
+        const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+        window.rollLudoDice = function() {
+            if (ludoTurn !== 1) return;
+            const roll = Math.floor(Math.random() * 6) + 1;
+            document.getElementById('ludoDiceBox').textContent = diceFaces[roll - 1];
+            ludoP1 = Math.min(30, ludoP1 + roll);
+            document.getElementById('ludoP1Pos').textContent = `ঘর: ${ludoP1} / 30`;
+            document.getElementById('ludoP1Bar').style.width = `${(ludoP1 / 30) * 100}%`;
+
+            if (ludoP1 >= 30) {
+                userCoins += 2000;
+                updateAllCoinDisplays();
+                document.getElementById('ludoStatusText').textContent = '🎉 অভিনন্দন! আপনি লুডু জিতে +২০০০ কয়েন পেয়েছেন!';
+                sendChatMessage(`🎲 ${userName} লুডু গেমে চ্যাম্পিয়ন হয়ে ২০০০ কয়েন জিতেছেন!`);
+                return;
+            }
+            ludoTurn = 2;
+            document.getElementById('ludoStatusText').textContent = `আপনি ${roll} পেয়েছেন! এখন বন্ধুর চাল...`;
+            setTimeout(() => {
+                const botRoll = Math.floor(Math.random() * 6) + 1;
+                ludoP2 = Math.min(30, ludoP2 + botRoll);
+                document.getElementById('ludoP2Pos').textContent = `ঘর: ${ludoP2} / 30`;
+                document.getElementById('ludoP2Bar').style.width = `${(ludoP2 / 30) * 100}%`;
+                if (ludoP2 >= 30) {
+                    document.getElementById('ludoStatusText').textContent = '😅 বন্ধু জিতে গেছে! আবার খেলতে রিসেট চাপুন।';
+                } else {
+                    ludoTurn = 1;
+                    document.getElementById('ludoStatusText').textContent = `বন্ধু ${botRoll} পেয়েছে। এবার আপনার চাল!`;
+                }
+            }, 800);
+        };
+        window.resetLudoGame = function() {
+            ludoP1 = 0; ludoP2 = 0; ludoTurn = 1;
+            document.getElementById('ludoP1Pos').textContent = 'ঘর: 0 / 30';
+            document.getElementById('ludoP2Pos').textContent = 'ঘর: 0 / 30';
+            document.getElementById('ludoP1Bar').style.width = '0%';
+            document.getElementById('ludoP2Bar').style.width = '0%';
+            document.getElementById('ludoDiceBox').textContent = '🎲';
+            document.getElementById('ludoStatusText').textContent = 'আপনার চাল! ছক্কা ঘোরান';
+        };
+
+        // 2. Royal Slots Logic
+        const slotIcons = ['🍒', '🍋', '🍇', '💎', '7️⃣', '👑'];
+        window.spinSlotMachine = function() {
+            if (userCoins < 100) {
+                showToast('পর্যাপ্ত কয়েন নেই! + বাটনে ক্লিক করে ফ্রি কয়েন নিন।', 'error');
+                return;
+            }
+            userCoins -= 100;
+            updateAllCoinDisplays();
+            const r1 = document.getElementById('slotReel1');
+            const r2 = document.getElementById('slotReel2');
+            const r3 = document.getElementById('slotReel3');
+            r1.classList.add('slot-spin'); r2.classList.add('slot-spin'); r3.classList.add('slot-spin');
+
+            setTimeout(() => {
+                r1.classList.remove('slot-spin'); r2.classList.remove('slot-spin'); r3.classList.remove('slot-spin');
+                const s1 = slotIcons[Math.floor(Math.random() * slotIcons.length)];
+                const s2 = slotIcons[Math.floor(Math.random() * slotIcons.length)];
+                const s3 = slotIcons[Math.floor(Math.random() * slotIcons.length)];
+                r1.textContent = s1; r2.textContent = s2; r3.textContent = s3;
+
+                if (s1 === s2 && s2 === s3) {
+                    userCoins += 5000;
+                    document.getElementById('slotResultText').textContent = '🎉 জ্যাকপট!! ৩টি মিলে গেছে! +৫০০০ কয়েন!';
+                    sendChatMessage(`🎰 ${userName} রয়্যাল স্লটে জ্যাকপট (৫০০০ কয়েন) জিতেছেন!`);
+                } else if (s1 === s2 || s2 === s3 || s1 === s3) {
+                    userCoins += 300;
+                    document.getElementById('slotResultText').textContent = '✨ দারুণ! ২টি মিলেছে! +৩০০ কয়েন জিতেছেন!';
+                } else {
+                    document.getElementById('slotResultText').textContent = 'আবার চেষ্টা করুন! জ্যাকপট অপেক্ষা করছে।';
+                }
+                updateAllCoinDisplays();
+            }, 600);
+        };
+
+        // 3. Delicious Pizza Game Logic
+        let currentToppings = [];
+        const pizzaOrders = [
+            { label: '🧀 এক্সট্রা চিজ + 🍄 মাশরুম পিজ্জা', req: ['🧀', '🍄'] },
+            { label: '🍗 স্পাইসি চিকেন + 🌶️ চিলি পিজ্জা', req: ['🍗', '🌶️'] },
+            { label: '🧀 চিজ + 🍗 চিকেন + 🍄 মাশরুম স্পেশাল', req: ['🧀', '🍗', '🍄'] }
+        ];
+        let activeOrderIdx = 0;
+        window.addPizzaTopping = function(t) {
+            if (currentToppings.length < 6) {
+                currentToppings.push(t);
+                document.getElementById('pizzaPreviewToppings').textContent = currentToppings.join(' ');
+            }
+        };
+        window.clearPizzaPlate = function() {
+            currentToppings = [];
+            document.getElementById('pizzaPreviewToppings').textContent = '🍕';
+        };
+        window.serveDeliciousPizza = function() {
+            if (currentToppings.length === 0) {
+                showToast('আগে পিজ্জায় টপিং যোগ করুন!', 'error');
+                return;
+            }
+            userCoins += 500;
+            updateAllCoinDisplays();
+            showToast('🍕 ডেলিশিয়াস পিজ্জা সার্ভ হয়েছে! +৫০০ কয়েন!', 'success');
+            activeOrderIdx = (activeOrderIdx + 1) % pizzaOrders.length;
+            document.getElementById('pizzaOrderText').textContent = pizzaOrders[activeOrderIdx].label;
+            clearPizzaPlate();
+        };
+
+        // 4. Snake Game Logic
+        let snakeInterval = null;
+        let snake = [{x: 7, y: 5}];
+        let snakeDir = {x: 1, y: 0};
+        let food = {x: 10, y: 5};
+        let snakeScore = 0;
+
+        window.setSnakeDir = function(dx, dy) {
+            if (snakeDir.x + dx === 0 && snakeDir.y + dy === 0) return;
+            snakeDir = {x: dx, y: dy};
+        };
+        window.startSnakeGame = function() {
+            clearInterval(snakeInterval);
+            snake = [{x: 7, y: 5}];
+            snakeDir = {x: 1, y: 0};
+            snakeScore = 0;
+            document.getElementById('snakeScore').textContent = '0';
+            const canvas = document.getElementById('snakeCanvas');
+            const ctx = canvas.getContext('2d');
+            snakeInterval = setInterval(() => {
+                const head = { x: (snake[0].x + snakeDir.x + 14) % 14, y: (snake[0].y + snakeDir.y + 11) % 11 };
+                if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                    clearInterval(snakeInterval);
+                    showToast(`🐍 গেম ওভার! আপনার স্কোর: ${snakeScore}`, 'info');
+                    return;
+                }
+                snake.unshift(head);
+                if (head.x === food.x && head.y === food.y) {
+                    snakeScore += 10;
+                    userCoins += 50;
+                    updateAllCoinDisplays();
+                    document.getElementById('snakeScore').textContent = snakeScore;
+                    food = { x: Math.floor(Math.random() * 14), y: Math.floor(Math.random() * 11) };
+                } else {
+                    snake.pop();
+                }
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(0, 0, 280, 220);
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillRect(food.x * 20 + 2, food.y * 20 + 2, 16, 16);
+                snake.forEach((seg, i) => {
+                    ctx.fillStyle = i === 0 ? '#34d399' : '#10b981';
+                    ctx.fillRect(seg.x * 20 + 1, seg.y * 20 + 1, 18, 18);
+                });
+            }, 180);
+        };
+
+        // 5. Tic-Tac-Toe Logic
+        let tttBoard = Array(9).fill('');
+        function initTTT() {
+            const grid = document.getElementById('tttGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            tttBoard.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'h-16 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl font-black flex items-center justify-center border border-slate-600 cursor-pointer ' + (val === 'X' ? 'text-amber-400' : 'text-sky-400');
+                btn.textContent = val;
+                btn.onclick = () => playTTT(idx);
+                grid.appendChild(btn);
+            });
+        }
+        function playTTT(idx) {
+            if (tttBoard[idx]) return;
+            tttBoard[idx] = 'X';
+            initTTT();
+            const empty = tttBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
+            if (empty.length > 0) {
+                const ai = empty[Math.floor(Math.random() * empty.length)];
+                tttBoard[ai] = 'O';
+                initTTT();
+            }
+        }
+        window.resetTTT = function() {
+            tttBoard = Array(9).fill('');
+            initTTT();
+        };
+
+        function applyGroupPhotoUI(dataUrl) {
+<!-- ... existing code ... -->
